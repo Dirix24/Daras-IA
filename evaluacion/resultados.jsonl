@@ -1,0 +1,200 @@
+{"question": "1+3", "expected": 4, "output": "4", "correct": true, "seconds": 0.851, "tokens": 1, "rss_kib": 1951744}
+{"question": "99-1", "expected": 98, "output": "98", "correct": true, "seconds": 0.521, "tokens": 2, "rss_kib": 1953924}
+{"question": "1 × 3", "expected": 3, "output": "3", "correct": true, "seconds": 0.635, "tokens": 1, "rss_kib": 1955716}
+{"question": "7 dividido entre 7", "expected": 1, "output": "1", "correct": true, "seconds": 0.512, "tokens": 1, "rss_kib": 1957508}
+{"question": "¿Cuál es mayor, 100 o 21?", "expected": 100, "output": "100", "correct": true, "seconds": 0.992, "tokens": 3, "rss_kib": 1959172}
+{"question": "2+5", "expected": 7, "output": "7", "correct": true, "seconds": 0.428, "tokens": 1, "rss_kib": 1960964}
+{"question": "98-2", "expected": 96, "output": "96", "correct": true, "seconds": 0.542, "tokens": 2, "rss_kib": 1962756}
+{"question": "2 × 4", "expected": 8, "output": "8", "correct": true, "seconds": 0.611, "tokens": 1, "rss_kib": 1964548}
+{"question": "14 dividido entre 7", "expected": 2, "output": "2", "correct": true, "seconds": 1.011, "tokens": 1, "rss_kib": 1966340}
+{"question": "¿Cuál es mayor, 99 o 22?", "expected": 99, "output": "99", "correct": true, "seconds": 1.601, "tokens": 2, "rss_kib": 1968132}
+{"question": "3+7", "expected": 10, "output": "10", "correct": true, "seconds": 1.425, "tokens": 2, "rss_kib": 1969924}
+{"question": "97-3", "expected": 94, "output": "94", "correct": true, "seconds": 1.288, "tokens": 2, "rss_kib": 1971588}
+{"question": "3 × 5", "expected": 15, "output": "15", "correct": true, "seconds": 2.056, "tokens": 2, "rss_kib": 1973380}
+{"question": "21 dividido entre 7", "expected": 3, "output": "3", "correct": true, "seconds": 0.718, "tokens": 1, "rss_kib": 1975172}
+{"question": "¿Cuál es mayor, 98 o 23?", "expected": 98, "output": "98", "correct": true, "seconds": 0.904, "tokens": 2, "rss_kib": 1976964}
+{"question": "4+9", "expected": 13, "output": "13", "correct": true, "seconds": 0.557, "tokens": 2, "rss_kib": 1978884}
+{"question": "96-4", "expected": 92, "output": "92", "correct": true, "seconds": 0.644, "tokens": 2, "rss_kib": 1980676}
+{"question": "4 × 6", "expected": 24, "output": "24", "correct": true, "seconds": 0.56, "tokens": 2, "rss_kib": 1982468}
+{"question": "28 dividido entre 7", "expected": 4, "output": "4", "correct": true, "seconds": 0.561, "tokens": 1, "rss_kib": 1984260}
+{"question": "¿Cuál es mayor, 97 o 24?", "expected": 97, "output": "97", "correct": true, "seconds": 1.11, "tokens": 2, "rss_kib": 1986052}
+{"question": "5+11", "expected": 16, "output": "16", "correct": true, "seconds": 0.624, "tokens": 2, "rss_kib": 1987844}
+{"question": "95-5", "expected": 90, "output": "90", "correct": true, "seconds": 3.271, "tokens": 2, "rss_kib": 1989636}
+{"question": "5 × 7", "expected": 35, "output": "35", "correct": true, "seconds": 3.89, "tokens": 2, "rss_kib": 1991428}
+{"question": "35 dividido entre 7", "expected": 5, "output": "5", "correct": true, "seconds": 3.029, "tokens": 1, "rss_kib": 1993220}
+{"question": "¿Cuál es mayor, 96 o 25?", "expected": 96, "output": "96", "correct": true, "seconds": 1.025, "tokens": 2, "rss_kib": 1995012}
+{"question": "6+13", "expected": 19, "output": "19", "correct": true, "seconds": 1.037, "tokens": 2, "rss_kib": 1996676}
+{"question": "94-6", "expected": 88, "output": "88", "correct": true, "seconds": 0.756, "tokens": 2, "rss_kib": 1998468}
+{"question": "6 × 8", "expected": 48, "output": "48", "correct": true, "seconds": 0.657, "tokens": 2, "rss_kib": 2000260}
+{"question": "42 dividido entre 7", "expected": 6, "output": "6", "correct": true, "seconds": 0.774, "tokens": 1, "rss_kib": 2002052}
+{"question": "¿Cuál es mayor, 95 o 26?", "expected": 95, "output": "95", "correct": true, "seconds": 1.197, "tokens": 2, "rss_kib": 2003844}
+{"question": "7+15", "expected": 22, "output": "22", "correct": true, "seconds": 1.157, "tokens": 2, "rss_kib": 2005636}
+{"question": "93-7", "expected": 86, "output": "86", "correct": true, "seconds": 0.799, "tokens": 2, "rss_kib": 2007428}
+{"question": "7 × 9", "expected": 63, "output": "63", "correct": true, "seconds": 0.809, "tokens": 2, "rss_kib": 2009220}
+{"question": "49 dividido entre 7", "expected": 7, "output": "7", "correct": true, "seconds": 0.63, "tokens": 1, "rss_kib": 2011012}
+{"question": "¿Cuál es mayor, 94 o 27?", "expected": 94, "output": "94", "correct": true, "seconds": 1.002, "tokens": 2, "rss_kib": 2012804}
+{"question": "8+17", "expected": 25, "output": "25", "correct": true, "seconds": 1.429, "tokens": 2, "rss_kib": 2014596}
+{"question": "92-8", "expected": 84, "output": "84", "correct": true, "seconds": 0.903, "tokens": 2, "rss_kib": 2016388}
+{"question": "8 × 10", "expected": 80, "output": "80", "correct": true, "seconds": 0.712, "tokens": 2, "rss_kib": 2018180}
+{"question": "56 dividido entre 7", "expected": 8, "output": "8", "correct": true, "seconds": 0.728, "tokens": 1, "rss_kib": 2019972}
+{"question": "¿Cuál es mayor, 93 o 28?", "expected": 93, "output": "93", "correct": true, "seconds": 0.752, "tokens": 2, "rss_kib": 2021764}
+{"question": "9+19", "expected": 28, "output": "28", "correct": true, "seconds": 0.532, "tokens": 2, "rss_kib": 2023556}
+{"question": "91-9", "expected": 82, "output": "82", "correct": true, "seconds": 0.535, "tokens": 2, "rss_kib": 2025348}
+{"question": "9 × 2", "expected": 18, "output": "18", "correct": true, "seconds": 0.629, "tokens": 2, "rss_kib": 2027140}
+{"question": "63 dividido entre 7", "expected": 9, "output": "9", "correct": true, "seconds": 0.773, "tokens": 1, "rss_kib": 2028932}
+{"question": "¿Cuál es mayor, 92 o 29?", "expected": 92, "output": "92", "correct": true, "seconds": 0.865, "tokens": 2, "rss_kib": 2030724}
+{"question": "10+21", "expected": 31, "output": "31", "correct": true, "seconds": 0.6, "tokens": 2, "rss_kib": 2032516}
+{"question": "90-10", "expected": 80, "output": "80", "correct": true, "seconds": 0.822, "tokens": 2, "rss_kib": 2034308}
+{"question": "10 × 3", "expected": 30, "output": "30", "correct": true, "seconds": 0.979, "tokens": 2, "rss_kib": 2036100}
+{"question": "70 dividido entre 7", "expected": 10, "output": "10", "correct": true, "seconds": 0.735, "tokens": 2, "rss_kib": 2037764}
+{"question": "¿Cuál es mayor, 91 o 30?", "expected": 91, "output": "91", "correct": true, "seconds": 1.048, "tokens": 2, "rss_kib": 2037764}
+{"question": "11+23", "expected": 34, "output": "34", "correct": true, "seconds": 1.008, "tokens": 2, "rss_kib": 2037764}
+{"question": "89-11", "expected": 78, "output": "78", "correct": true, "seconds": 0.678, "tokens": 2, "rss_kib": 2037764}
+{"question": "11 × 4", "expected": 44, "output": "44", "correct": true, "seconds": 1.193, "tokens": 2, "rss_kib": 2037764}
+{"question": "77 dividido entre 7", "expected": 11, "output": "11", "correct": true, "seconds": 1.143, "tokens": 2, "rss_kib": 2037764}
+{"question": "¿Cuál es mayor, 90 o 31?", "expected": 90, "output": "90", "correct": true, "seconds": 0.917, "tokens": 2, "rss_kib": 2037764}
+{"question": "12+25", "expected": 37, "output": "37", "correct": true, "seconds": 0.573, "tokens": 2, "rss_kib": 2037764}
+{"question": "88-12", "expected": 76, "output": "76", "correct": true, "seconds": 0.81, "tokens": 2, "rss_kib": 2037764}
+{"question": "12 × 5", "expected": 60, "output": "60", "correct": true, "seconds": 1.935, "tokens": 2, "rss_kib": 2037764}
+{"question": "84 dividido entre 7", "expected": 12, "output": "12", "correct": true, "seconds": 1.556, "tokens": 2, "rss_kib": 2037764}
+{"question": "¿Cuál es mayor, 89 o 32?", "expected": 89, "output": "89", "correct": true, "seconds": 1.054, "tokens": 2, "rss_kib": 2037764}
+{"question": "13+27", "expected": 40, "output": "40", "correct": true, "seconds": 0.625, "tokens": 2, "rss_kib": 2037764}
+{"question": "87-13", "expected": 74, "output": "74", "correct": true, "seconds": 0.639, "tokens": 2, "rss_kib": 2037764}
+{"question": "13 × 6", "expected": 78, "output": "78", "correct": true, "seconds": 0.904, "tokens": 2, "rss_kib": 2037764}
+{"question": "91 dividido entre 7", "expected": 13, "output": "13", "correct": true, "seconds": 0.605, "tokens": 2, "rss_kib": 2037764}
+{"question": "¿Cuál es mayor, 88 o 33?", "expected": 88, "output": "88", "correct": true, "seconds": 0.78, "tokens": 2, "rss_kib": 2037764}
+{"question": "14+29", "expected": 43, "output": "43", "correct": true, "seconds": 0.669, "tokens": 2, "rss_kib": 2037764}
+{"question": "86-14", "expected": 72, "output": "72", "correct": true, "seconds": 0.59, "tokens": 2, "rss_kib": 2037764}
+{"question": "14 × 7", "expected": 98, "output": "98", "correct": true, "seconds": 0.56, "tokens": 2, "rss_kib": 2037764}
+{"question": "98 dividido entre 7", "expected": 14, "output": "14", "correct": true, "seconds": 0.609, "tokens": 2, "rss_kib": 2037764}
+{"question": "¿Cuál es mayor, 87 o 34?", "expected": 87, "output": "87", "correct": true, "seconds": 0.953, "tokens": 2, "rss_kib": 2037764}
+{"question": "15+31", "expected": 46, "output": "46", "correct": true, "seconds": 0.685, "tokens": 2, "rss_kib": 2037764}
+{"question": "85-15", "expected": 70, "output": "70", "correct": true, "seconds": 0.592, "tokens": 2, "rss_kib": 2037764}
+{"question": "15 × 8", "expected": 120, "output": "120", "correct": true, "seconds": 0.998, "tokens": 3, "rss_kib": 2037764}
+{"question": "105 dividido entre 7", "expected": 15, "output": "15", "correct": true, "seconds": 0.846, "tokens": 2, "rss_kib": 2037764}
+{"question": "¿Cuál es mayor, 86 o 35?", "expected": 86, "output": "86", "correct": true, "seconds": 0.789, "tokens": 2, "rss_kib": 2037764}
+{"question": "16+33", "expected": 49, "output": "49", "correct": true, "seconds": 0.609, "tokens": 2, "rss_kib": 2037764}
+{"question": "84-16", "expected": 68, "output": "68", "correct": true, "seconds": 0.765, "tokens": 2, "rss_kib": 2037764}
+{"question": "16 × 9", "expected": 144, "output": "144", "correct": true, "seconds": 0.799, "tokens": 3, "rss_kib": 2037764}
+{"question": "112 dividido entre 7", "expected": 16, "output": "16", "correct": true, "seconds": 0.599, "tokens": 2, "rss_kib": 2037764}
+{"question": "¿Cuál es mayor, 85 o 36?", "expected": 85, "output": "85", "correct": true, "seconds": 0.738, "tokens": 2, "rss_kib": 2037764}
+{"question": "17+35", "expected": 52, "output": "52", "correct": true, "seconds": 0.552, "tokens": 2, "rss_kib": 2037764}
+{"question": "83-17", "expected": 66, "output": "66", "correct": true, "seconds": 0.552, "tokens": 2, "rss_kib": 2037764}
+{"question": "17 × 10", "expected": 170, "output": "170", "correct": true, "seconds": 0.902, "tokens": 3, "rss_kib": 2037764}
+{"question": "119 dividido entre 7", "expected": 17, "output": "17", "correct": true, "seconds": 0.615, "tokens": 2, "rss_kib": 2037764}
+{"question": "¿Cuál es mayor, 84 o 37?", "expected": 84, "output": "84", "correct": true, "seconds": 0.77, "tokens": 2, "rss_kib": 2037764}
+{"question": "18+37", "expected": 55, "output": "55", "correct": true, "seconds": 0.592, "tokens": 2, "rss_kib": 2037764}
+{"question": "82-18", "expected": 64, "output": "64", "correct": true, "seconds": 0.728, "tokens": 2, "rss_kib": 2037764}
+{"question": "18 × 2", "expected": 36, "output": "36", "correct": true, "seconds": 0.559, "tokens": 2, "rss_kib": 2037764}
+{"question": "126 dividido entre 7", "expected": 18, "output": "18", "correct": true, "seconds": 0.656, "tokens": 2, "rss_kib": 2037764}
+{"question": "¿Cuál es mayor, 83 o 38?", "expected": 83, "output": "83", "correct": true, "seconds": 0.801, "tokens": 2, "rss_kib": 2037764}
+{"question": "19+39", "expected": 58, "output": "58", "correct": true, "seconds": 0.618, "tokens": 2, "rss_kib": 2037764}
+{"question": "81-19", "expected": 62, "output": "62", "correct": true, "seconds": 0.582, "tokens": 2, "rss_kib": 2037764}
+{"question": "19 × 3", "expected": 57, "output": "57", "correct": true, "seconds": 0.585, "tokens": 2, "rss_kib": 2037764}
+{"question": "133 dividido entre 7", "expected": 19, "output": "19", "correct": true, "seconds": 0.616, "tokens": 2, "rss_kib": 2037764}
+{"question": "¿Cuál es mayor, 82 o 39?", "expected": 82, "output": "82", "correct": true, "seconds": 0.795, "tokens": 2, "rss_kib": 2037764}
+{"question": "20+41", "expected": 61, "output": "61", "correct": true, "seconds": 0.693, "tokens": 2, "rss_kib": 2037764}
+{"question": "80-20", "expected": 60, "output": "8", "correct": false, "seconds": 0.738, "tokens": 1, "rss_kib": 2037764}
+{"question": "20 × 4", "expected": 80, "output": "80", "correct": true, "seconds": 0.643, "tokens": 2, "rss_kib": 2039332}
+{"question": "140 dividido entre 7", "expected": 20, "output": "20", "correct": true, "seconds": 0.909, "tokens": 2, "rss_kib": 2041124}
+{"question": "¿Cuál es mayor, 81 o 40?", "expected": 81, "output": "81", "correct": true, "seconds": 1.062, "tokens": 2, "rss_kib": 2042916}
+{"question": "21+43", "expected": 64, "output": "64", "correct": true, "seconds": 1.089, "tokens": 2, "rss_kib": 2044708}
+{"question": "79-21", "expected": 58, "output": "58", "correct": true, "seconds": 0.617, "tokens": 2, "rss_kib": 2046500}
+{"question": "21 × 5", "expected": 105, "output": "105", "correct": true, "seconds": 0.787, "tokens": 3, "rss_kib": 2048292}
+{"question": "147 dividido entre 7", "expected": 21, "output": "21", "correct": true, "seconds": 3.236, "tokens": 2, "rss_kib": 2050084}
+{"question": "¿Cuál es mayor, 80 o 41?", "expected": 80, "output": "80", "correct": true, "seconds": 4.553, "tokens": 2, "rss_kib": 2051876}
+{"question": "22+45", "expected": 67, "output": "67", "correct": true, "seconds": 3.75, "tokens": 2, "rss_kib": 2053668}
+{"question": "78-22", "expected": 56, "output": "56", "correct": true, "seconds": 4.863, "tokens": 2, "rss_kib": 2055460}
+{"question": "22 × 6", "expected": 132, "output": "132", "correct": true, "seconds": 1.191, "tokens": 3, "rss_kib": 2057252}
+{"question": "154 dividido entre 7", "expected": 22, "output": "22", "correct": true, "seconds": 0.649, "tokens": 2, "rss_kib": 2058916}
+{"question": "¿Cuál es mayor, 79 o 42?", "expected": 79, "output": "79", "correct": true, "seconds": 0.752, "tokens": 2, "rss_kib": 2060708}
+{"question": "23+47", "expected": 70, "output": "70", "correct": true, "seconds": 0.563, "tokens": 2, "rss_kib": 2062500}
+{"question": "77-23", "expected": 54, "output": "54", "correct": true, "seconds": 1.675, "tokens": 2, "rss_kib": 2064164}
+{"question": "23 × 7", "expected": 161, "output": "161", "correct": true, "seconds": 1.137, "tokens": 3, "rss_kib": 2065956}
+{"question": "161 dividido entre 7", "expected": 23, "output": "23", "correct": true, "seconds": 1.016, "tokens": 2, "rss_kib": 2067748}
+{"question": "¿Cuál es mayor, 78 o 43?", "expected": 78, "output": "78", "correct": true, "seconds": 0.927, "tokens": 2, "rss_kib": 2069412}
+{"question": "24+49", "expected": 73, "output": "73", "correct": true, "seconds": 0.67, "tokens": 2, "rss_kib": 2071204}
+{"question": "76-24", "expected": 52, "output": "52", "correct": true, "seconds": 0.636, "tokens": 2, "rss_kib": 2072996}
+{"question": "24 × 8", "expected": 192, "output": "192", "correct": true, "seconds": 0.746, "tokens": 3, "rss_kib": 2074788}
+{"question": "168 dividido entre 7", "expected": 24, "output": "24", "correct": true, "seconds": 0.65, "tokens": 2, "rss_kib": 2076580}
+{"question": "¿Cuál es mayor, 77 o 44?", "expected": 77, "output": "77", "correct": true, "seconds": 0.745, "tokens": 2, "rss_kib": 2078372}
+{"question": "25+51", "expected": 76, "output": "76", "correct": true, "seconds": 0.563, "tokens": 2, "rss_kib": 2080164}
+{"question": "75-25", "expected": 50, "output": "50", "correct": true, "seconds": 0.575, "tokens": 2, "rss_kib": 2081956}
+{"question": "25 × 9", "expected": 225, "output": "225", "correct": true, "seconds": 0.639, "tokens": 3, "rss_kib": 2083620}
+{"question": "175 dividido entre 7", "expected": 25, "output": "25", "correct": true, "seconds": 0.732, "tokens": 2, "rss_kib": 2085412}
+{"question": "¿Cuál es mayor, 76 o 45?", "expected": 76, "output": "76", "correct": true, "seconds": 0.914, "tokens": 2, "rss_kib": 2087204}
+{"question": "26+53", "expected": 79, "output": "79", "correct": true, "seconds": 0.671, "tokens": 2, "rss_kib": 2088996}
+{"question": "74-26", "expected": 48, "output": "48", "correct": true, "seconds": 0.617, "tokens": 2, "rss_kib": 2090788}
+{"question": "26 × 10", "expected": 260, "output": "260", "correct": true, "seconds": 0.734, "tokens": 3, "rss_kib": 2092580}
+{"question": "182 dividido entre 7", "expected": 26, "output": "26", "correct": true, "seconds": 0.738, "tokens": 2, "rss_kib": 2094372}
+{"question": "¿Cuál es mayor, 75 o 46?", "expected": 75, "output": "75", "correct": true, "seconds": 0.992, "tokens": 2, "rss_kib": 2096164}
+{"question": "27+55", "expected": 82, "output": "82", "correct": true, "seconds": 2.149, "tokens": 2, "rss_kib": 2097956}
+{"question": "73-27", "expected": 46, "output": "46", "correct": true, "seconds": 0.636, "tokens": 2, "rss_kib": 2099748}
+{"question": "27 × 2", "expected": 54, "output": "72", "correct": false, "seconds": 0.709, "tokens": 2, "rss_kib": 2101540}
+{"question": "189 dividido entre 7", "expected": 27, "output": "27", "correct": true, "seconds": 0.877, "tokens": 2, "rss_kib": 2103332}
+{"question": "¿Cuál es mayor, 74 o 47?", "expected": 74, "output": "74", "correct": true, "seconds": 0.855, "tokens": 2, "rss_kib": 2105124}
+{"question": "28+57", "expected": 85, "output": "85", "correct": true, "seconds": 0.645, "tokens": 2, "rss_kib": 2106916}
+{"question": "72-28", "expected": 44, "output": "44", "correct": true, "seconds": 0.657, "tokens": 2, "rss_kib": 2108708}
+{"question": "28 × 3", "expected": 84, "output": "84", "correct": true, "seconds": 0.635, "tokens": 2, "rss_kib": 2110500}
+{"question": "196 dividido entre 7", "expected": 28, "output": "31", "correct": false, "seconds": 0.745, "tokens": 2, "rss_kib": 2112292}
+{"question": "¿Cuál es mayor, 73 o 48?", "expected": 73, "output": "73", "correct": true, "seconds": 0.836, "tokens": 2, "rss_kib": 2114084}
+{"question": "29+59", "expected": 88, "output": "88", "correct": true, "seconds": 0.732, "tokens": 2, "rss_kib": 2115876}
+{"question": "71-29", "expected": 42, "output": "42", "correct": true, "seconds": 0.631, "tokens": 2, "rss_kib": 2117668}
+{"question": "29 × 4", "expected": 116, "output": "116", "correct": true, "seconds": 1.033, "tokens": 3, "rss_kib": 2119460}
+{"question": "203 dividido entre 7", "expected": 29, "output": "29", "correct": true, "seconds": 0.681, "tokens": 2, "rss_kib": 2121252}
+{"question": "¿Cuál es mayor, 72 o 49?", "expected": 72, "output": "72", "correct": true, "seconds": 0.922, "tokens": 2, "rss_kib": 2123044}
+{"question": "30+61", "expected": 91, "output": "91", "correct": true, "seconds": 0.621, "tokens": 2, "rss_kib": 2124836}
+{"question": "70-30", "expected": 40, "output": "40", "correct": true, "seconds": 0.624, "tokens": 2, "rss_kib": 2126500}
+{"question": "30 × 5", "expected": 150, "output": "150", "correct": true, "seconds": 0.7, "tokens": 3, "rss_kib": 2128292}
+{"question": "210 dividido entre 7", "expected": 30, "output": "30", "correct": true, "seconds": 0.825, "tokens": 2, "rss_kib": 2130084}
+{"question": "¿Cuál es mayor, 71 o 50?", "expected": 71, "output": "71", "correct": true, "seconds": 0.847, "tokens": 2, "rss_kib": 2131876}
+{"question": "31+63", "expected": 94, "output": "94", "correct": true, "seconds": 0.625, "tokens": 2, "rss_kib": 2133668}
+{"question": "69-31", "expected": 38, "output": "38", "correct": true, "seconds": 0.62, "tokens": 2, "rss_kib": 2135460}
+{"question": "31 × 6", "expected": 186, "output": "186", "correct": true, "seconds": 0.808, "tokens": 3, "rss_kib": 2137252}
+{"question": "217 dividido entre 7", "expected": 31, "output": "31", "correct": true, "seconds": 0.822, "tokens": 2, "rss_kib": 2139044}
+{"question": "¿Cuál es mayor, 70 o 51?", "expected": 70, "output": "70", "correct": true, "seconds": 0.847, "tokens": 2, "rss_kib": 2140836}
+{"question": "32+65", "expected": 97, "output": "97", "correct": true, "seconds": 0.619, "tokens": 2, "rss_kib": 2142628}
+{"question": "68-32", "expected": 36, "output": "36", "correct": true, "seconds": 0.737, "tokens": 2, "rss_kib": 2144420}
+{"question": "32 × 7", "expected": 224, "output": "224", "correct": true, "seconds": 0.918, "tokens": 3, "rss_kib": 2146212}
+{"question": "224 dividido entre 7", "expected": 32, "output": "32", "correct": true, "seconds": 0.785, "tokens": 2, "rss_kib": 2148004}
+{"question": "¿Cuál es mayor, 69 o 52?", "expected": 69, "output": "69", "correct": true, "seconds": 2.326, "tokens": 2, "rss_kib": 2149668}
+{"question": "33+67", "expected": 100, "output": "100", "correct": true, "seconds": 0.86, "tokens": 3, "rss_kib": 2151460}
+{"question": "67-33", "expected": 34, "output": "34", "correct": true, "seconds": 1.01, "tokens": 2, "rss_kib": 2153252}
+{"question": "33 × 8", "expected": 264, "output": "264", "correct": true, "seconds": 0.729, "tokens": 3, "rss_kib": 2155044}
+{"question": "231 dividido entre 7", "expected": 33, "output": "33", "correct": true, "seconds": 0.745, "tokens": 2, "rss_kib": 2156836}
+{"question": "¿Cuál es mayor, 68 o 53?", "expected": 68, "output": "68", "correct": true, "seconds": 0.858, "tokens": 2, "rss_kib": 2158628}
+{"question": "34+69", "expected": 103, "output": "103", "correct": true, "seconds": 0.824, "tokens": 3, "rss_kib": 2160420}
+{"question": "66-34", "expected": 32, "output": "32", "correct": true, "seconds": 0.63, "tokens": 2, "rss_kib": 2162212}
+{"question": "34 × 9", "expected": 306, "output": "306", "correct": true, "seconds": 0.708, "tokens": 3, "rss_kib": 2164004}
+{"question": "238 dividido entre 7", "expected": 34, "output": "34", "correct": true, "seconds": 0.738, "tokens": 2, "rss_kib": 2165796}
+{"question": "¿Cuál es mayor, 67 o 54?", "expected": 67, "output": "67", "correct": true, "seconds": 0.964, "tokens": 2, "rss_kib": 2167588}
+{"question": "35+71", "expected": 106, "output": "106", "correct": true, "seconds": 0.727, "tokens": 3, "rss_kib": 2169380}
+{"question": "65-35", "expected": 30, "output": "30", "correct": true, "seconds": 0.631, "tokens": 2, "rss_kib": 2171172}
+{"question": "35 × 10", "expected": 350, "output": "350", "correct": true, "seconds": 0.747, "tokens": 3, "rss_kib": 2172964}
+{"question": "245 dividido entre 7", "expected": 35, "output": "35", "correct": true, "seconds": 0.866, "tokens": 2, "rss_kib": 2174756}
+{"question": "¿Cuál es mayor, 66 o 55?", "expected": 66, "output": "66", "correct": true, "seconds": 0.846, "tokens": 2, "rss_kib": 2176420}
+{"question": "36+73", "expected": 109, "output": "109", "correct": true, "seconds": 1.027, "tokens": 3, "rss_kib": 2178212}
+{"question": "64-36", "expected": 28, "output": "28", "correct": true, "seconds": 0.743, "tokens": 2, "rss_kib": 2180004}
+{"question": "36 × 2", "expected": 72, "output": "72", "correct": true, "seconds": 0.625, "tokens": 2, "rss_kib": 2181668}
+{"question": "252 dividido entre 7", "expected": 36, "output": "36", "correct": true, "seconds": 0.721, "tokens": 2, "rss_kib": 2183460}
+{"question": "¿Cuál es mayor, 65 o 56?", "expected": 65, "output": "65", "correct": true, "seconds": 0.866, "tokens": 2, "rss_kib": 2185252}
+{"question": "37+75", "expected": 112, "output": "112", "correct": true, "seconds": 0.733, "tokens": 3, "rss_kib": 2187044}
+{"question": "63-37", "expected": 26, "output": "26", "correct": true, "seconds": 0.63, "tokens": 2, "rss_kib": 2188836}
+{"question": "37 × 3", "expected": 111, "output": "111", "correct": true, "seconds": 0.714, "tokens": 3, "rss_kib": 2190628}
+{"question": "259 dividido entre 7", "expected": 37, "output": "37", "correct": true, "seconds": 0.752, "tokens": 2, "rss_kib": 2192420}
+{"question": "¿Cuál es mayor, 64 o 57?", "expected": 64, "output": "57", "correct": false, "seconds": 0.949, "tokens": 2, "rss_kib": 2192548}
+{"question": "38+77", "expected": 115, "output": "115", "correct": true, "seconds": 0.705, "tokens": 3, "rss_kib": 2192548}
+{"question": "62-38", "expected": 24, "output": "24", "correct": true, "seconds": 0.624, "tokens": 2, "rss_kib": 2192548}
+{"question": "38 × 4", "expected": 152, "output": "152", "correct": true, "seconds": 0.73, "tokens": 3, "rss_kib": 2192548}
+{"question": "266 dividido entre 7", "expected": 38, "output": "38", "correct": true, "seconds": 0.74, "tokens": 2, "rss_kib": 2192548}
+{"question": "¿Cuál es mayor, 63 o 58?", "expected": 63, "output": "58", "correct": false, "seconds": 0.87, "tokens": 2, "rss_kib": 2192548}
+{"question": "39+79", "expected": 118, "output": "118", "correct": true, "seconds": 0.715, "tokens": 3, "rss_kib": 2192548}
+{"question": "61-39", "expected": 22, "output": "22", "correct": true, "seconds": 0.645, "tokens": 2, "rss_kib": 2192548}
+{"question": "39 × 5", "expected": 195, "output": "195", "correct": true, "seconds": 0.935, "tokens": 3, "rss_kib": 2192548}
+{"question": "273 dividido entre 7", "expected": 39, "output": "41", "correct": false, "seconds": 0.892, "tokens": 2, "rss_kib": 2192548}
+{"question": "¿Cuál es mayor, 62 o 59?", "expected": 62, "output": "62", "correct": true, "seconds": 0.861, "tokens": 2, "rss_kib": 2192548}
+{"question": "40+81", "expected": 121, "output": "121", "correct": true, "seconds": 0.751, "tokens": 3, "rss_kib": 2192548}
+{"question": "60-40", "expected": 20, "output": "20", "correct": true, "seconds": 0.724, "tokens": 2, "rss_kib": 2192548}
+{"question": "40 × 6", "expected": 240, "output": "240", "correct": true, "seconds": 0.722, "tokens": 3, "rss_kib": 2192548}
+{"question": "280 dividido entre 7", "expected": 40, "output": "40", "correct": true, "seconds": 0.721, "tokens": 2, "rss_kib": 2192548}
+{"question": "¿Cuál es mayor, 61 o 60?", "expected": 61, "output": "61", "correct": true, "seconds": 2.118, "tokens": 2, "rss_kib": 2192548}
