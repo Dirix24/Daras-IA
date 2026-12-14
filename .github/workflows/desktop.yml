@@ -11,13 +11,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, windows-11-arm, macos-latest, macos-15-intel, ubuntu-24.04, ubuntu-24.04-arm]
+        os: ${{ fromJSON(contains(github.event.head_commit.message, '[solo-win-arm]') && '["windows-11-arm"]' || '["windows-latest","windows-11-arm","macos-latest","macos-15-intel","ubuntu-24.04","ubuntu-24.04-arm"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     env:
       QT_QPA_PLATFORM: offscreen
       CMAKE_BUILD_PARALLEL_LEVEL: '3'
-      CMAKE_ARGS: -DGGML_NATIVE=OFF
+      CMAKE_ARGS: ${{ matrix.os == 'windows-11-arm' && '-DGGML_NATIVE=ON' || '-DGGML_NATIVE=OFF' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
