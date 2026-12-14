@@ -25,3 +25,11 @@ La fuente DejaVu Sans y los datos OCR españoles se necesitan para el ensayo de 
 - En el ASUS se abrió una copia local con doble clic automatizado en Thunar. Se verificaron la ventana visible, la ruta del ejecutable del proceso y la creación de espacio.sqlite3. Se comprobó el ZIP local y el arranque en otra ruta de ensayo con espacios. Los archivos del paquete se comprueban con SHA-256. Los resultados del modelo se explican en [Evaluaciones](BENCHMARKS.md).
 
 Quedan pendientes cortes físicos de energía, audio por micrófono y altavoces reales, pruebas de varios días, dispositivos externos, las otras plataformas en esta fase y el arranque BIOS y UEFI.
+
+## Comprobaciones posteriores a la distribución inicial
+
+[Pruebas multiplataforma del código](https://github.com/Dirix24/Daras-IA/actions/runs/49382813192). Se usaron 55 pruebas locales. En Windows se reprodujo un PDF sin texto recuperable con Qt offscreen. Se añadió extracción alternativa por PDFium, fuente explícita en Windows y se comprobó el ciclo en el backend nativo de Qt. La prueba conserva la exigencia de recuperar el texto original.
+
+El ZIP local actualizado superó 13 controles al extraerse en otra ruta, incluido el formato restringido con el modelo real. Se abrieron con la revisión actual dos bases sintéticas de la versión eb4a975 con 5.000 turnos cada una, una cifrada y otra en claro. Se comprobaron historial, memoria y preferencias y que los archivos originales conservasen exactamente sus bytes.
+
+El ensayo de estabilidad independiente generó 167 bloques de 5.000 mensajes. Escritura por lote de 0,388 s, primera consulta de 0,474 s, reapertura cifrada de 0,316 s y repetición de 0,0008 s. Tras borrar y reabrir quedaron cero registros de la conversación. La prueba del agente sustituye el dispositivo y la apertura por dobles de prueba. No prueba la conexión física.

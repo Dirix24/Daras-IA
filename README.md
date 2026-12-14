@@ -6,6 +6,10 @@ Asistente personal de Dirix24 para estudiar y organizar el trabajo con inferenci
 
 [Guía de uso](docs/USO.md) · [Estado de implementación](IMPLEMENTATION_STATUS.md) · [Compilaciones](https://github.com/Dirix24/Daras-IA/actions) · [Versiones](https://github.com/Dirix24/Daras-IA/releases)
 
+## Cambios posteriores a la última descarga
+
+La rama principal incorpora importación protegida, consolidación incremental, comparación de magnitudes por dominio y control del formato de respuestas. La evaluación restringida obtuvo [156 aciertos en 196 preguntas](BENCHMARKS.md). El adaptador de prueba no altera los pesos originales. La visión neuronal requiere un modelo externo compatible. [Informe consolidado](FINAL_REPORT.md).
+
 ## Linux Core · versión preliminar para x86-64
 
 **[Descargar el ZIP con modelos](https://github.com/Dirix24/Daras-IA/releases/download/linux-core-preview.1/DARAS-Linux-Portable.zip)** · [SHA-256](https://github.com/Dirix24/Daras-IA/releases/download/linux-core-preview.1/SHA256SUMS.txt) · [Guía de usuario](USER_GUIDE.md) · [Compatibilidad](COMPATIBILITY.md)
@@ -66,7 +70,7 @@ La interfaz permite autorizar una conversación de hasta cinco intervenciones en
 
 El cifrado se activa por decisión del usuario. La base descifrada reside en memoria. Una copia anterior puede volver a introducir registros eliminados solo si se restaura manualmente. El sobrescrito no garantiza borrado físico en flash. No envíes documentos o información personal a buscadores. Las fuentes recuperadas pueden contener errores o instrucciones engañosas. El acceso a las herramientas de organización se limita a mensajes escritos directamente y confirmados.
 
-El aprendizaje actual recupera notas y fuentes. No entrena automáticamente el modelo. Auto Connect y el sistema booteable siguen pendientes. No se instala ningún agente en los equipos y no se modifican discos. Los pasos de configuración de voz y recuperación se detallan en la [guía](docs/USO.md).
+El aprendizaje actual recupera notas y fuentes. No entrena automáticamente el modelo. Auto Connect dispone de un agente de sesión experimental. El sistema booteable sigue pendiente. No se instala ningún agente en los equipos y no se modifican discos. Los pasos de configuración de voz y recuperación se detallan en la [guía](docs/USO.md).
 
 ## Compilar desde código
 

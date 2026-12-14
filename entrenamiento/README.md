@@ -18,4 +18,4 @@ python adaptar.py MODELO datos.jsonl evaluacion.jsonl SALIDA
 
 Para ejecutar el entrenamiento añade --entrenar. La carpeta de salida debe ser nueva, su directorio padre debe existir y estar en el dispositivo donde quieras guardar los adaptadores. Cada época crea una versión separada. Pulsa Ctrl+C o crea un archivo DETENER dentro de SALIDA para interrumpir al final de un paso. Los checkpoints guardan adaptadores y no el estado del optimizador.
 
-La pérdida sobre el conjunto reservado se registra para la base y cada época. No demuestra una mejora general. Sin integración de adaptadores en el motor GGUF no hay activación ni reversión automática en la aplicación. Conserva todas las versiones por separado y protege los archivos de entrenamiento.
+La pérdida sobre el conjunto reservado se registra para la base y cada época. No demuestra una mejora general. Cada época exporta también un adaptador GGUF. La selección y reversión en Configuración son manuales. Conserva todas las versiones por separado y protege los archivos de entrenamiento.

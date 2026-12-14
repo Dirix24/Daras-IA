@@ -10,3 +10,7 @@ Extrae el ZIP en una carpeta nueva con permiso de escritura y ejecución. El arr
 La aplicación utiliza rutas relativas al ejecutable. El sistema anfitrión puede gestionar accesos recientes, portapapeles, temporales de bibliotecas, registros de audio, archivos de paginación y cachés gráficas. Una copia temporal puede ocupar espacio junto a la base durante un guardado. La prueba en una ruta distinta con espacios no acredita un USB físico.
 
 Los modelos opcionales van en modelos/chatml y deben ser compatibles y fiables. Para cambiar un modelo, utiliza una carpeta de prueba, comprueba los hashes originales y conserva la versión previa. La actualización de binarios es manual. No hay un actualizador automático firmado.
+
+## Importación asistida en el código actualizado
+
+El ZIP anterior linux-core-preview.1 no contiene este diálogo. En una carpeta nueva, al primer inicio elige Sí para importar una base de escritorio .sqlite3 o una copia protegida .vault propia. Cierra la aplicación antigua antes de hacerlo. El asistente comprueba la estructura y la integridad y solicita la contraseña cuando corresponde. Conserva el cifrado y rechaza un destino existente. Para empezar sin historial elige No. Los documentos externos y modelos adicionales se conservan aparte. No abras bases de procedencia desconocida.

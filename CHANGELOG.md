@@ -1,5 +1,11 @@
 # Cambios
 
+## Cambios posteriores a Linux Core
+
+- Importación asistida, gramática de respuesta y consolidación incremental.
+- Preparación para MTMD, exportación de adaptadores GGUF, perfil de batería y agente de sesión independiente.
+- Pruebas con Qt nativo de Windows para la exportación PDF.
+
 ## Linux Core · preliminar
 
 - Núcleo de almacenamiento v1, búsqueda incremental FTS5, resúmenes extractivos y permisos entre chats.
