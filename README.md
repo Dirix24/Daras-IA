@@ -2,9 +2,21 @@
 
 Asistente personal de Dirix24 para estudiar y organizar el trabajo con inferencia local. Aplicación de desarrollo en Qt 6 y PySide6. El modo de conversación se ejecuta en el equipo, sin navegador ni servicio web local.
 
-![Ventana Linux de la aplicación](docs/escritorio.png)
+![Ventana Linux de la aplicación](docs/core.png)
 
 [Guía de uso](docs/USO.md) · [Estado de implementación](IMPLEMENTATION_STATUS.md) · [Compilaciones](https://github.com/Dirix24/Daras-IA/actions) · [Versiones](https://github.com/Dirix24/Daras-IA/releases)
+
+## Linux Core · versión preliminar para x86-64
+
+**[Descargar el ZIP con modelos](https://github.com/Dirix24/Daras-IA/releases/download/linux-core-preview.1/DARAS-Linux-Portable.zip)** · [SHA-256](https://github.com/Dirix24/Daras-IA/releases/download/linux-core-preview.1/SHA256SUMS.txt) · [Guía de usuario](USER_GUIDE.md) · [Compatibilidad](COMPATIBILITY.md)
+
+Extrae todo el ZIP en una carpeta nueva con permisos de escritura y ejecución. Abre **Daras** con doble clic. El paquete de GitHub se probó en Ubuntu 24.04. Incluye Python, Qwen, E5, Vosk y OCR en español. El chat funciona sin Internet. La investigación en línea requiere conexión. **El cifrado es opcional y viene desactivado.** Antes de migrar una base, [guarda una copia](PORTABLE.md).
+
+El panel diario reúne hábitos, objetivos y listas. Puedes buscar en el historial, fijar conversaciones, agruparlas por proyecto y elegir si otro chat puede aportar contexto. La biblioteca admite EPUB y documentos escaneados. Puedes exportar a PDF, DOCX, XLSX, PPTX, Markdown y texto.
+
+![Panel diario con datos de ejemplo](docs/dia.png)
+
+[Informe](FINAL_REPORT.md) · [Pruebas](TEST_REPORT.md) · [Evaluaciones](BENCHMARKS.md) · [Novedades](CHANGELOG.md) · [Próximos pasos](ROADMAP.md)
 
 ## Linux · Aula adaptativa
 
@@ -16,13 +28,7 @@ La nueva edición Linux incluye consolidación de memoria y documentos al cambia
 
 [Informe de esta fase](FINAL_REPORT.md) · [Evaluación general](evaluacion/README.md) · [Datos de los 35 casos nuevos](evaluacion/general.jsonl)
 
-## Abrir una distribución portable
-
-1. Extrae la carpeta completa en una unidad con permisos de escritura y ejecución.
-2. Mantén juntos el programa, la carpeta de dependencias, qwen.gguf y modelos. No mezcles archivos de distintos sistemas operativos.
-3. En Linux haz doble clic en Daras. En Windows abre Daras.exe. En macOS abre Daras.app. Los artefactos de CI carecen de modelos y son solo para desarrollo.
-
-No hay una versión estable verificada de esta edición. Los paquetes completos se publicarán cuando superen las pruebas de distribución y de hardware. El archivo Daras de la raíz del repositorio corresponde al [prototipo histórico](docs/LEGACY.md). El ZIP de GitHub con el código fuente no es el paquete portable.
+El ejecutable de la raíz del repositorio pertenece al [prototipo histórico](docs/LEGACY.md). Usa el ZIP portable de la versión preliminar. El ZIP de código fuente y los artefactos de compilación de otras plataformas carecen de modelos.
 
 ## Funciones
 
@@ -69,7 +75,7 @@ Usa un entorno virtual Python 3.13 con Tk para los conectores históricos. Ejecu
 ```sh
 python -m pip install --prefer-binary --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu -r requirements-desktop.txt
 python -m unittest discover -s tests -v
-python -m PyInstaller -y -w -D --name Daras --add-data ui:ui --collect-all llama_cpp --collect-binaries onnxruntime --collect-binaries vosk noche.py
+bash distribucion/compilar.sh build/linux
 ```
 
 Coloca los siguientes archivos junto al programa o junto a Daras.app. No se descargan automáticamente al abrir.
@@ -85,3 +91,10 @@ SHA-256 de Qwen: `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e940
 ## Créditos
 
 Código MIT. Qt y PySide6 dinámicos bajo LGPLv3. Lucide incluye licencia en ui. Qwen y el modelo Vosk español pequeño usan Apache 2.0. [Multilingual E5 small](https://huggingface.co/intfloat/multilingual-e5-small) se publica con licencia MIT. Revisa las condiciones de cada dependencia antes de redistribuir un binario.
+
+
+## Documentación técnica
+
+[Arquitectura](ARCHITECTURE.md) · [Memoria](MEMORY.md) · [Aprendizaje](LEARNING.md) · [Entrenamiento](TRAINING.md) · [Privacidad](PRIVACY.md) · [Seguridad](SECURITY.md) · [Auto Connect](AUTO_CONNECT.md) · [USB arrancable](BOOTABLE.md) · [Licencias](THIRD_PARTY_LICENSES.md)
+
+La construcción con modelos y OCR se detalla en el [flujo de distribución](.github/workflows/linux-preview.yml). El paso de compilación por sí solo genera la aplicación sin los recursos externos.
