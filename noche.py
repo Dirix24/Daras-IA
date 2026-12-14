@@ -1,6 +1,8 @@
 """Interfaz de escritorio local. Los recursos y datos viajan con la carpeta."""
 import os, sys, threading
 from pathlib import Path
+import nucleo,personal,documentos
+from contextlib import contextmanager
 import continuidad, boveda, gestion, shutil, aula, conocimiento, recursos
 from escritorio import Tools
 from PySide6.QtWidgets import QInputDialog
@@ -70,31 +72,29 @@ class Store:
         create table if not exists notes(id integer primary key,section text,body text,day text,done integer default 0);
         create table if not exists prefs(key text primary key,val text);
         """ + gestion.SCHEMA + aula.SCHEMA + conocimiento.SCHEMA)
-    def run(self,sql,*params):
+        self.register()
+        self.core=nucleo.Core(self)
+    def register(self):
+        self.db.create_function('casefold',1,str.casefold,deterministic=True)
+    @contextmanager
+    def transaction(self):
         with self.db:
-            cur=self.db.execute(sql,params)
-        if self.vault and cur.rowcount>=0:self.vault.save()
-        return cur
+            start=self.db.total_changes
+            yield self.db
+        if self.vault and self.db.total_changes!=start:
+            try:self.vault.save()
+            except Exception:
+                self.vault.rollback()
+                raise
+    def run(self,sql,*params):
+        with self.transaction() as db:
+            return db.execute(sql,params)
     def history(self,query='',archived=False):
-        return list(self.run("""select c.id,c.title from chats c left join turns t on t.chat=c.id
-         where archived=? and (instr(lower(c.title),lower(?)) or instr(lower(t.body),lower(?)))
-         group by c.id order by max(t.id) desc""",archived,query,query))
+        return list(self.core.history(query,archived))
     context=continuidad.context
 
 def read_file(path):
-    if path.stat().st_size>12_000_000:
-        raise ValueError('Archivo demasiado grande (máximo 12 MB).')
-    if path.suffix.lower()=='.pdf':
-        from pypdf import PdfReader
-        text='\n'.join(p.extract_text() for p in PdfReader(path).pages[:40])
-    elif path.suffix.lower()=='.docx':
-        from docx import Document
-        text='\n'.join(p.text for p in Document(str(path)).paragraphs)
-    else:
-        text=path.read_text(encoding='utf-8-sig')
-    if not text.strip():
-        raise ValueError('No se encontró texto legible.')
-    return text
+    return documentos.read(path,BASE/'modelos'/'ocr')
 
 class Worker(QThread):
     piece=Signal(str)
@@ -114,7 +114,7 @@ class Worker(QThread):
                 if not summary:raise ValueError('No se recuperaron extractos verificables.')
                 self.piece.emit(summary)
             else:
-                calculation=aula.simple_math(self.req['messages'][-1][1])
+                calculation=nucleo.Core.calculate(self.req['messages'][-1][1])
                 if calculation is not None:
                     self.piece.emit(calculation)
                     return
@@ -199,7 +199,7 @@ class Transcript(QTextBrowser):
 SECTIONS={'Proyectos':'FolderClosed','Estudios':'GraduationCap','Agenda':'CalendarDays',
           'Tareas':'ListChecks','Biblioteca':'BookOpen','Memoria':'Brain','Investigación':'Globe'}
 
-class Window(Tools,QWidget):
+class Window(personal.Personal,Tools,QWidget):
     def __init__(self,path=DATA,password=None):
         super().__init__()
         self.limit=40
@@ -248,8 +248,11 @@ class Window(Tools,QWidget):
         body.addLayout(bar)
         bar.addWidget(btn('PanelLeft','',lambda:side.setVisible(not side.isVisible()),'Alternar barra lateral'))
         self.heading=QLabel('Nuevo chat',objectName='heading')
+        self.heading.setTextFormat(Qt.PlainText)
         bar.addWidget(self.heading,1)
         self.status=QLabel('●  Local',objectName='status')
+        bar.addWidget(btn('CalendarDays','Mi día',self.dashboard,'Panel personal','chip'))
+        bar.addWidget(btn('CodeXml','',self.code_space,'Programación'))
         bar.addWidget(self.status)
         bar.addWidget(btn('Ellipsis','',self.menu,'Opciones del chat'))
         middle=box(h=True)
@@ -281,6 +284,7 @@ class Window(Tools,QWidget):
             acts.addWidget(btn(sym,'',fn,tip))
         if shutil.which('espeak-ng'):
             acts.addWidget(btn('Volume2','',self.speak,'Leer o detener'))
+        acts.addWidget(btn('FileText','',self.export_answer,'Exportar la última respuesta'))
         acts.addStretch()
         self.find=QLineEdit(placeholderText='Buscar en este chat')
         self.find.setMaximumWidth(180)
@@ -420,9 +424,9 @@ class Window(Tools,QWidget):
         if self.handsfree:self.stop_voice()
         self.limit=40
         self.chat=None
-        self.temp=temp
+        self.temp=temp or self.store.core.pref("history","1")=="0"
         self.temp_rows=[]
-        self.heading.setText('Chat temporal' if temp else 'Nuevo chat')
+        self.heading.setText('Chat temporal' if self.temp else 'Nuevo chat')
         self.editor.clear()
         self.detach()
         self.info.hide()
@@ -437,6 +441,7 @@ class Window(Tools,QWidget):
         title=item.text()
         self.new()
         self.chat=key
+        self.temp=False
         self.heading.setText(title[:42])
         self.render()
         self.refresh()
@@ -453,6 +458,7 @@ class Window(Tools,QWidget):
         self.editor.setPlaceholderText('Escribe la consulta que quieres enviar a la web…' if self.web else 'Escribe un mensaje…')
 
     def warn(self,s):
+        self.info.setTextFormat(Qt.PlainText)
         self.info.setText(s)
         self.info.show()
 
@@ -464,7 +470,7 @@ class Window(Tools,QWidget):
         self.attachment.hide()
 
     def attach(self):
-        path,_=QFileDialog.getOpenFileName(self,'Adjuntar documento','','Documentos (*.txt *.md *.csv *.py *.json *.pdf *.docx)')
+        path,_=QFileDialog.getOpenFileName(self,'Adjuntar documento','',documentos.FILTER)
         if path:
             try:
                 self.file=(Path(path).name,read_file(Path(path)))
@@ -566,6 +572,7 @@ class Window(Tools,QWidget):
             self.handsfree=False
             self.speech.kill()
             self.tray.hide()
+            QApplication.instance().removeEventFilter(self)
             self.store.db.close()
             e.accept()
 
@@ -596,7 +603,13 @@ class Window(Tools,QWidget):
         m=QMenu(self)
         m.addAction('Nuevo chat',self.new)
         m.addAction('Chat temporal',lambda:self.new(True))
+        if self.rows():m.addAction('Exportar conversación',self.export_chat)
         if self.chat:
+            pin,cross=self.sql('select fijado,compartir from etiquetas where chat=?',self.chat).fetchone() or (0,0)
+            m.addAction('Renombrar',lambda:self.tags('rename'))
+            m.addAction('Quitar fijación' if pin else 'Fijar arriba',lambda:self.tags('pin'))
+            m.addAction('Clasificar por proyecto',lambda:self.tags('project'))
+            m.addAction('Revocar uso en otros chats' if cross else 'Permitir contexto en otros chats',lambda:self.tags('cross'))
             archived=self.sql('select archived from chats where id=?',self.chat).fetchone()[0]
             m.addAction('Restaurar' if archived else 'Archivar',self.toggle_archive)
             m.addAction('Eliminar conversación',self.remove)
@@ -622,6 +635,10 @@ class Window(Tools,QWidget):
         if shutil.which('espeak-ng'):m.addAction('Voz y conversación',self.voice_options)
         m.addAction('Informe de aprendizaje',self.learning)
         m.addAction('Modelo y recursos',self.resources)
+        if not self.worker:
+            m.addAction('Desactivar historial nuevo' if self.store.core.pref('history','1')=='1' else 'Activar historial nuevo',lambda:self.toggle_pref('history'))
+            m.addAction('Desactivar memoria personal' if self.store.core.pref('memory','1')=='1' else 'Activar memoria personal',lambda:self.toggle_pref('memory'))
+            m.addAction('Eliminar varias conversaciones',self.erase_many)
         m.addAction('Borrar todo el historial',self.wipe)
         m.addAction('Acerca de',lambda:QMessageBox.information(self,'Acerca de','DARAS AI · Dirix24\nQwen2.5 1.5B Instruct · Q4_K_M\nCPU · 4096 tokens de contexto\nCifrado opcional en Seguridad y copias.\nLa memoria se gestiona por separado.'))
         m.exec(self.cursor().pos())
@@ -640,11 +657,13 @@ class Window(Tools,QWidget):
                     if os.name=='nt':
                         self.store.db.close()
                         self.store.db=sqlite3.connect(self.store.path)
+                        self.store.register()
                         self.store.db.executescript('pragma foreign_keys=on; pragma secure_delete=on;')
                     raise
                 self.store.db.close()
                 self.store.vault=v
                 self.store.db=v.db
+                self.store.register()
                 self.reset_idle()
                 self.warn('Cifrado activado. Vuelve a Seguridad para guardar una copia.')
             else:
@@ -735,7 +754,7 @@ class Window(Tools,QWidget):
             self.network(name=='Investigación')
             self.prefill(('Prepara un plan de estudio con ejercicios sobre: ' if name=='Estudios' else '')+body)
         def import_doc():
-            filename,_=QFileDialog.getOpenFileName(dialog,'Guardar en biblioteca','','Documentos (*.txt *.md *.csv *.pdf *.docx)')
+            filename,_=QFileDialog.getOpenFileName(dialog,'Guardar en biblioteca','',documentos.FILTER)
             if filename:
                 try:
                     text=read_file(Path(filename))
@@ -747,7 +766,10 @@ class Window(Tools,QWidget):
         search.textChanged.connect(reload)
         tools.addWidget(btn('Plus','Nuevo',clear))
         tools.addWidget(btn('Check','Guardar',save,style='new'))
-        if name=='Tareas':tools.addWidget(btn('ListChecks','Alternar estado',lambda:change(False)))
+        if name=='Memoria':
+            tools.addWidget(btn('Settings','Permisos',lambda:self.memory_control(items.currentItem().data(Qt.UserRole)[0]) if items.currentItem() else self.warn('Selecciona un recuerdo.')))
+        tools.addWidget(btn('FileText','',lambda:self.export_text(edit.toPlainText()),'Exportar selección'))
+        if name in ('Tareas','Hábitos','Objetivos','Proyectos'):tools.addWidget(btn('ListChecks','Alternar estado',lambda:change(False)))
         if name=='Biblioteca':tools.addWidget(btn('Paperclip','',import_doc,'Importar documento'))
         if name!='Memoria':tools.addWidget(btn('MessageSquare','Buscar web' if name=='Investigación' else 'Usar en chat',use))
         tools.addStretch()
@@ -770,8 +792,16 @@ def launch():
     except Exception as exc:
         QMessageBox.warning(None,'Inicio','Contraseña incorrecta o datos dañados.' if password else str(exc))
         return 1
+    def on_error(kind,value,trace):
+        if issubclass(kind,(sqlite3.Error,OSError)):
+            window.warn('Error de almacenamiento. Comprueba el espacio y la conexión de la unidad antes de continuar.')
+        else:window.warn('No se pudo completar la operación. Revisa los datos de entrada.')
+    sys.excepthook=on_error
     window.show()
     return app.exec()
 
 if __name__=='__main__':
+    if '--autoprueba' in sys.argv:
+        import autoprueba
+        sys.exit(autoprueba.check(sys.modules[__name__],BASE))
     sys.exit(launch())

@@ -22,7 +22,7 @@ def context(store,chat,question):
     memories=[]
     seen=set()
     from conocimiento import preference,normalize
-    for v, in store.run("select body from notes where section='Memoria' order by id desc"):
+    for v, in store.run("select n.body from notes n join permisos p on p.nota=n.id where n.section='Memoria' and p.usar=1 and ?='1' order by p.relevancia desc,n.id desc",store.core.pref('memory','1')):
         key=preference(v)[0] or normalize(v)
         if key not in seen:
             memories.append(v)
@@ -30,7 +30,7 @@ def context(store,chat,question):
     def sources():
         for body, in store.run("select n.body from notes n left join indice i on i.nota=n.id where n.section in ('Biblioteca','Investigación') and (i.nota is null or i.nota in (select max(nota) from indice group by huella)) order by n.id desc"):
             yield from chunks(body)
-        for body, in store.run('select body from turns where chat=? and id<? order by id desc',chat,recent[0][0] if recent else 0):
+        for body in store.core.older(chat,recent[0][0] if recent else 0,question):
             yield from chunks(body)
     def score(s):
         return len(words & terms(s))
