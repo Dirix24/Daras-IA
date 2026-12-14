@@ -25,6 +25,19 @@ def create(store,section,title,when,priority='normal',repeat=0,uid=None):
 
 def parse(text):
     text=text.strip().rstrip('?.')
+    text=re.sub(r'^¿?(?:(?:por favor[, ]+)|(?:puedes |podrías |quiero que |necesito que ))','',text,flags=re.I)
+    text=re.sub(r'[, ]+por favor$','',text,flags=re.I)
+    m=re.fullmatch(r'(?:recuerda que|no olvides que|ten en cuenta que|guarda en (?:tu )?memoria(?: que)?|acuérdate de que|quiero que recuerdes que|recuerdes que|recordar que)\s+(.+)',text,re.I)
+    if m:return ('learn',m[1])
+    if re.fullmatch(r'¿?(?:qué proyectos tengo|mis proyectos|muéstrame mis proyectos)',text,re.I):return ('projects',)
+    m=re.fullmatch(r'(?:crea|crear|inicia|abre|añade|quiero empezar) (?:un |el )?proyecto(?: llamado| de nombre)?\s*:?\s+(.+)',text,re.I)
+    if m:return ('project',m[1])
+    text=re.sub(r'^(?:apunta en mi agenda|anota en (?:mi |la )?agenda|tengo una cita|agéndame)\s+', 'crea un evento ',text,flags=re.I)
+    text=re.sub(r'^(?:avísame|hazme acordar|recordarme|ponme un recordatorio|recuérdame que)\s+', 'recuérdame ',text,flags=re.I)
+    text=re.sub(r'^(?:crear|añadir|programar|anota|apunta|crees) (?:una? )?(?=tarea|evento|recordatorio|cita)', 'crea ',text,flags=re.I)
+    text=re.sub(r'\ba las? (\d{1,2})(?![\d:])\b',r'a las \1:00',text,flags=re.I)
+    if re.fullmatch(r'¿?(?:qué tengo|qué tareas tengo|qué tengo pendiente|qué hay en mi agenda)(?: para)? mañana',text,re.I):return ('tomorrow',)
+
     if re.fullmatch(r'¿?(?:qué tengo|mi agenda|ver agenda|mis tareas|listar tareas|qué tareas tengo)(?: (?:para )?hoy)?',text,re.I):
         return ('list',text.lower().endswith('hoy'))
     m=re.fullmatch(r'(?:completa|termina|marca como hecha) (?:la )?tarea #?(\d+)',text,re.I)
@@ -61,6 +74,14 @@ def listing(store,start='',end='9999'):
 
 def execute(store,cmd):
     action,*args=cmd
+    if action=='projects':
+        return '\n'.join('• '+body for body, in store.run("select body from notes where section='Proyectos' order by id desc")) or 'No hay proyectos.'
+    if action=='project':
+        store.run("insert into notes(section,body,day) values('Proyectos',?,?)",args[0],date.today().isoformat())
+        return 'Proyecto creado: '+args[0]
+    if action=='tomorrow':
+        day=(date.today()+timedelta(days=1)).isoformat()
+        return listing(store,day,day)
     if action=='list':
         today=date.today().isoformat()
         return listing(store,today,today) if args[0] else listing(store)

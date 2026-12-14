@@ -51,3 +51,15 @@ Al programar una investigación, 0 significa una sola consulta. Con otro valor s
 - **Exportar**. El icono de documento bajo una respuesta exporta el último texto. El menú del chat permite exportar todo el historial, aunque no esté visible completo. Hay salidas PDF, DOCX, Markdown, texto, XLSX y PPTX. La exportación es textual, sin reproducir el diseño de origen. La hoja separa columnas por delimitadores y conserva fórmulas como texto.
 - **Programación**. El icono de código de la barra superior abre un archivo autorizado de hasta 500 kB. Edita el borrador, compara con el original, revisa la sintaxis de Python, o pide una explicación al modelo local en un chat temporal. Revisa antes de enviar. No ejecuta programas ni modifica el original.
 - **Cálculos**. Prueba «media de 2 4 9», «mediana: 1 4 8 10», «1,5 km en m» y «2028-02-28 + 1 día». El cálculo trabaja con números racionales y fechas del calendario.
+
+## Chat híbrido en Linux
+
+Pulsa el botón del globo en el chat. **Automático** comprueba la memoria, la biblioteca, la antigüedad de las fuentes y señales de incertidumbre. **Offline** impide iniciar búsquedas, incluidas las programadas. **Investigación** amplía la búsqueda a fuentes académicas y permite confirmar una consulta puntual. El chat temporal permanece offline. Las consultas de red ya enviadas no se pueden retirar.
+
+En **Autorizar temas públicos** escribe un tema público por línea, por ejemplo «sistema solar» o «fotosíntesis». La autorización persiste en la base local. Solo se envía el tema literal que coincida con la pregunta, nunca el historial, adjuntos ni notas. Al autorizar únicamente «sistema solar» puedes preguntar por su composición sin enviar todo el mensaje. Para investigaciones puntuales fuera de esa lista, revisa el texto antes de confirmar. Los temas que requieran otras palabras clave se autorizan por separado.
+
+Activa **Guardar y actualizar fuentes autorizadas** para guardar referencias en Investigación y permitir que se consulten de nuevo al superar siete días mientras la aplicación esté abierta y en línea. Sin esa opción podrás aceptar el guardado caso por caso. El historial normal incluye la respuesta y sus referencias. Eliminar un chat no elimina las notas guardadas por separado. **Revocar Internet y pausar búsquedas** borra la autorización y pausa la cola.
+
+Para memorizar un dato escribe «Recuerda que estoy estudiando mecánica». Para gestionarlo abre Memoria. Para organizarte prueba «Avísame mañana a las 16 para repasar», «Crea un proyecto llamado Taller» y «¿Qué tengo mañana?». Revisa los cambios antes de confirmarlos.
+
+La detección de incertidumbre es heurística. No todas las preguntas disponen de fuentes útiles o fechadas. Comprueba los enlaces y los datos importantes. Dos referencias pueden compartir origen.

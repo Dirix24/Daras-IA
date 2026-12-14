@@ -209,7 +209,7 @@ def search_openalex(query: str) -> list[dict]:
                 for pos in positions:
                     words[pos] = word
             abstract = " ".join(words)[:1800]
-        results.append({"source": "OpenAlex", "title": title, "url": url,
+        results.append({"source": "OpenAlex", "published":item.get("publication_date"), "title": title, "url": url,
                         "extract": (f"{year}. " if year else "") + (abstract or title)})
     return results
 

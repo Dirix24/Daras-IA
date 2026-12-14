@@ -5,7 +5,7 @@ from pathlib import Path
 from PySide6.QtCore import QEvent,QThread,Signal,QTimer,QProcess,Qt
 from PySide6.QtWidgets import (QInputDialog,QMessageBox,QFileDialog,QMenu,QDialog,QVBoxLayout,
     QTextBrowser,QSystemTrayIcon,QApplication,QLineEdit)
-import gestion, conocimiento, recursos
+import gestion, conocimiento, recursos, hibrido
 
 class Dictado(QThread):
     result=Signal(str)
@@ -48,8 +48,8 @@ class Research(QThread):
         self.problem=''
     def run(self):
         try:
-            from companiona import research_online
-            pages,errors=research_online(self.topic)
+            pages=hibrido.buscar(self.topic,True,bool(hibrido.FRESH.search(self.topic)),self.isInterruptionRequested)
+            self.pages=pages
             self.body=conocimiento.contrast(pages,self.topic)
             if not self.body:self.problem='Sin resultados accesibles. Reanuda para reintentar.'
         except Exception as exc:self.problem=str(exc)[:180]
@@ -145,8 +145,18 @@ class Tools:
             else:
                 self.warn('Recordatorio · '+title)
                 QApplication.alert(self)
-        if self.job:return
+        if self.job or self.temp or self.store.core.pref('modo')=='Offline':return
         row=self.sql("select id,tema from cola where estado='pendiente' and fecha<=? order by fecha limit 1",datetime.now().isoformat()).fetchone()
+        if not row and self.store.core.pref('guardar_web')=='1':
+            allowed=self.store.core.pref('publicos').splitlines()
+            for topic,stamp in self.sql('select tema,day from consultas join notes on notes.id=nota'):
+                if topic not in allowed or not hibrido.caducada(stamp):continue
+                if self.store.core.pref('repaso:'+topic)==date.today().isoformat():continue
+                self.store.core.set('repaso:'+topic,date.today().isoformat())
+                self.job=Research(None,topic)
+                self.job.finished.connect(self.researched)
+                self.job.start()
+                return
         if row:
             self.sql("update cola set estado='activa' where id=?",row[0])
             self.job=Research(*row)
@@ -157,6 +167,12 @@ class Tools:
         job=self.job
         self.job=None
         job.deleteLater()
+        if job.key is None:
+            if (not job.problem and self.store.core.pref('modo')!='Offline'
+                and self.store.core.pref('guardar_web')=='1' and job.topic in self.store.core.pref('publicos').splitlines()
+                and self.sql('select 1 from consultas where tema=?',job.topic).fetchone()):
+                hibrido.guardar(self.store,job.topic,job.pages)
+            return
         row=self.sql('select estado from cola where id=?',job.key).fetchone()
         if row!=('activa',):return
         if job.problem:
@@ -208,9 +224,15 @@ class Tools:
     def command(self,question):
         try:
             cmd=gestion.parse(question)
-            if not cmd:return False
-            if cmd[0]!='list' and not self.confirm('¿Aplicar este cambio local?\n'+question):return True
-            response=gestion.execute(self.store,cmd)
+            if not cmd:
+                history=self.rows() if self.chat else []
+                memo=self.store.context(self.chat or -1,question)['memory'] if hibrido.es_pregunta_personal(question) else ''
+                answer=hibrido.recuerdo(question,history+[('user',question)],memo)
+                if not answer:return False
+                cmd=('recall',answer)
+            detail=' · '.join(str(v) for v in cmd[1:] if v)
+            if cmd[0] not in ('list','tomorrow','recall','projects') and not self.confirm('¿Aplicar este cambio local?\n'+question+'\n\n'+detail):return True
+            response=cmd[1] if cmd[0]=='recall' else gestion.execute(self.store,cmd)
             if not self.chat:
                 self.chat=self.sql('insert into chats(title) values(?)',question[:60]).lastrowid
                 self.heading.setText(question[:42])
