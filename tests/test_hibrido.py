@@ -78,3 +78,12 @@ class Chat(unittest.TestCase):
             q='¿Qué ha pasado hoy?'
             self.assertIn('No he podido',run())
             search.assert_not_called()
+
+    def test_extractos(self):
+        intro='Los procesos celulares necesitan energía. '
+        self.assertEqual(hibrido.recortar(intro+'Sigue una frase extensa '*50),intro.strip())
+        item=dict(source='Wikipedia',pageid=1,extract=intro)
+        with patch('companiona.request_json',return_value={'parse':{'sections':[{'line':'Historia'},{'line':'Biología'}]}}):
+            hibrido.ampliar([item])
+        self.assertEqual(item['extract'],intro)
+        self.assertTrue(hibrido.dudosa('No tengo información fiable.'))

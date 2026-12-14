@@ -91,8 +91,14 @@ def buscar(query,deep,current,stop):
         ampliar(relevant)
     return seleccionar(pages,query,current,5 if deep else 3)
 
+def recortar(text,limit=700):
+    if len(text)<=limit:return text
+    parts=re.split(r'(?<=[.!?])\s+',text[:limit])
+    if len(parts)>1:return ' '.join(parts[:-1])
+    return text[:limit].rsplit(' ',1)[0]+'…'
+
 def evidencia(pages):
-    return '\n'.join(f"[{i}] {p['title']} {p.get('published','')} · {p['extract'][:700]}" for i,p in enumerate(pages,1))
+    return '\n'.join(f"[{i}] {p['title']} {p.get('published','')} · {recortar(p['extract'])}" for i,p in enumerate(pages,1))
 
 def referencias(pages):
     urls='\n'.join(f"[{i}] {p['title']} · {p['url']}" for i,p in enumerate(pages,1))
@@ -136,7 +142,11 @@ def ampliar(pages):
         try:
             sections=request_json(dict(action='parse',pageid=int(p['pageid']),prop='sections',format='json'))['parse']['sections']
             heads=[limpiar(x['line']) for x in sections[:26] if len(x['line'])<125]
-            if heads:p['extract']=p['extract'][:340]+'\nSecciones: '+'; '.join(heads)[:740]
+            ordered=[x for x in heads if re.match(r'^(?:primer|segund|tercer|cuart|quint|sext|séptim|octav|noven|décim|\d+[.)])',x,re.I)]
+            if len(ordered)>=2:
+                intro=re.split(r'(?<=[.!?])\s+',p['extract'])[0]
+                if len(intro)+sum(map(len,ordered))<650:
+                    p['extract']=intro+'\nSecciones: '+'; '.join(ordered)
         except Exception:pass
         break
 
