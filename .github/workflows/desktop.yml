@@ -1,0 +1,31 @@
+name: Aplicaciones de escritorio
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev/interfaz-nocturna]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install --prefer-binary --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu -r requirements-desktop.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python -m PyInstaller -y -w -D --name Daras --add-data ui:ui --collect-all llama_cpp noche.py
+      - if: runner.os == 'macOS'
+        run: ditto -c -k --keepParent dist/Daras.app Daras-macOS.zip
+      - if: runner.os == 'Windows'
+        run: Compress-Archive -Path dist/Daras -DestinationPath Daras-Windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Daras-${{ runner.os }}-sin-modelo
+          path: Daras-*.zip

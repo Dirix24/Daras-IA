@@ -1,0 +1,684 @@
+"""Interfaz de escritorio local. Los recursos y datos viajan con la carpeta."""
+import os, sys, threading
+from pathlib import Path
+
+BASE = Path(sys.executable if getattr(sys,'frozen',False) else __file__).resolve().parent
+if sys.platform=='darwin' and BASE.name=='MacOS' and BASE.parent.name=='Contents':
+    BASE=BASE.parents[2]
+UI = Path(__file__).resolve().parent / 'ui'
+DATA = BASE/'espacio.sqlite3'
+lock = threading.Lock()
+model = None
+
+def generate(req):
+    global model
+    with lock:
+        if model is None:
+            from llama_cpp import Llama
+            model = Llama(model_path=str(BASE/'qwen.gguf'), n_ctx=4096,
+                          n_threads=min(2,os.cpu_count() or 2), verbose=False, chat_format='chatml')
+        system = 'Responde en español, de forma clara y precisa. Si desconoces algo, dilo.'
+        system += '\nPreferencias del usuario: ' + req.get('memory','')[:500]
+        messages = []
+        budget = 3080 - len(model.tokenize(system.encode()))
+        for role,content in reversed(req['messages']):
+            tokens = model.tokenize(content.encode(),add_bos=False)
+            if len(tokens)+16 > budget:
+                if messages:
+                    break
+                raise ValueError('El mensaje supera el contexto disponible. Acorta el texto o el adjunto.')
+            budget -= len(tokens)+16
+            messages.insert(0,dict(role=role,content=content))
+        if messages[0]['role']=='assistant':
+            messages.pop(0)
+        messages.insert(0,dict(role='system',content=system))
+        for part in model.create_chat_completion(messages=messages,stream=True,max_tokens=900,temperature=.45):
+            yield part['choices'][0]['delta'].get('content','')
+
+
+import sqlite3, math, random, re
+from PySide6.QtCore import Qt, QThread, Signal, QSize, QPointF, QDate, QLockFile
+from PySide6.QtGui import (QColor, QFontDatabase, QIcon, QPainter, QPen, QPixmap,
+                           QPainterPath, QLinearGradient, QRadialGradient, QShortcut)
+from PySide6.QtSvg import QSvgRenderer
+from PySide6.QtWidgets import (QApplication,QWidget,QLabel,QFrame,QPushButton,QListWidget,
+    QHBoxLayout,QVBoxLayout,QLineEdit,QTextEdit,QTextBrowser,QMenu,QMessageBox,
+    QFileDialog,QDialog,QDateEdit,QListWidgetItem,QSizePolicy)
+
+class Store:
+    def __init__(self,path):
+        self.db=sqlite3.connect(path)
+        self.db.executescript("""
+        pragma foreign_keys=on;
+        pragma secure_delete=on;
+        create table if not exists chats(id integer primary key,title text,archived integer default 0);
+        create table if not exists turns(id integer primary key,chat integer references chats on delete cascade,role text,body text);
+        create table if not exists notes(id integer primary key,section text,body text,day text,done integer default 0);
+        create table if not exists prefs(key text primary key,val text);
+        """)
+    def run(self,sql,*params):
+        with self.db:
+            return self.db.execute(sql,params)
+    def history(self,query='',archived=False):
+        return list(self.run("""select c.id,c.title from chats c left join turns t on t.chat=c.id
+         where archived=? and (instr(lower(c.title),lower(?)) or instr(lower(t.body),lower(?)))
+         group by c.id order by max(t.id) desc""",archived,query,query))
+    def context(self,chat,question):
+        rows=list(self.run('select role,body from turns where chat=? order by id',chat))
+        words=set(re.findall(r'\w{4,}',question.lower()))
+        def rank(body):
+            return len(words.intersection(re.findall(r'\w+',body.lower())))
+        older=[s for r,s in rows[:-10] if rank(s)]
+        notes=[s for s, in self.run("select body from notes where section='Memoria' order by id desc")]
+        relevant=[s for s, in self.run("select body from notes where section in ('Biblioteca','Investigación')") if rank(s)]
+        extra=sorted(older+relevant,key=rank,reverse=True)[:2]
+        return dict(messages=rows[-10:],memory='\n'.join(sorted(notes,key=rank,reverse=True))[:300]+
+                    ('\nContexto relacionado: '+' '.join(extra)[:180] if extra else ''))
+
+def read_file(path):
+    if path.stat().st_size>12_000_000:
+        raise ValueError('Archivo demasiado grande (máximo 12 MB).')
+    if path.suffix.lower()=='.pdf':
+        from pypdf import PdfReader
+        text='\n'.join(p.extract_text() for p in PdfReader(path).pages[:40])
+    elif path.suffix.lower()=='.docx':
+        from docx import Document
+        text='\n'.join(p.text for p in Document(str(path)).paragraphs)
+    else:
+        text=path.read_text(encoding='utf-8-sig')
+    if not text.strip():
+        raise ValueError('No se encontró texto legible.')
+    return text
+
+class Worker(QThread):
+    piece=Signal(str)
+    error=Signal(str)
+    def __init__(self,req,web):
+        super().__init__()
+        self.req,self.web=req,web
+    def run(self):
+        try:
+            if self.web:
+                from companiona import research_online
+                pages,errors=research_online(self.web)
+                if self.isInterruptionRequested(): return
+                if not pages:
+                    raise ValueError('No se encontraron fuentes accesibles. Comprueba tu conexión.')
+                for page in pages[:5]:
+                    self.piece.emit('**'+page['title']+'**\n\n'+page['extract'][:650]+'\n\n'+page['url']+'\n\n')
+            else:
+                for word in generate(self.req):
+                    if self.isInterruptionRequested(): break
+                    self.piece.emit(word)
+        except Exception as e:
+            self.error.emit(str(e))
+
+def icon(name,color='#a6bad6'):
+    data=(UI/(name+'.svg')).read_text().replace('#a6bad6',color)
+    pix=QPixmap(48,48)
+    pix.fill(Qt.transparent)
+    p=QPainter(pix)
+    QSvgRenderer(data.encode()).render(p)
+    p.end()
+    return QIcon(pix)
+
+def box(parent=None,h=False,gap=6):
+    layout=(QHBoxLayout if h else QVBoxLayout)(parent)
+    layout.setContentsMargins(0,0,0,0)
+    layout.setSpacing(gap)
+    return layout
+
+def btn(symbol,text,action,tip='',style='',color='#a6bad6'):
+    w=QPushButton(icon(symbol,color),('  '+text) if text else '')
+    w.setIconSize(QSize(18,18))
+    w.setCursor(Qt.PointingHandCursor)
+    w.setObjectName(style)
+    w.setToolTip(tip or text)
+    w.clicked.connect(lambda checked=False:action())
+    return w
+
+class Wave(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setFixedHeight(126)
+    def paintEvent(self,event):
+        p=QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.translate(self.width()/2,63)
+        p.scale(min(1,self.width()/460),1)
+        p.scale(1,.54)
+        glow=QRadialGradient(0,0,213)
+        glow.setColorAt(0,QColor(35,120,255,54))
+        glow.setColorAt(1,QColor(35,120,255,0))
+        p.fillRect(-220,-115,440,230,glow)
+        p.scale(1,1/.54)
+        rng=random.Random(44)
+        for i in range(160):
+            x=rng.gauss(0,89)
+            p.setPen(QPen(QColor(113,200,255,rng.randint(35,170)),rng.uniform(.4,2)))
+            p.drawPoint(QPointF(x,rng.gauss(0,21)))
+        for j in range(3):
+            for i in range(32):
+                u=i/31
+                g=QLinearGradient(-206,0,206,0)
+                for pos,col in [(0,'#528cff'),(.3,'#488aff'),(.49,'#81ecff'),(.72,'#7166ff'),(1,'#768bff')]:
+                    c=QColor(col)
+                    c.setAlpha(0 if pos in (0,1) else int(32+110*u**3))
+                    g.setColorAt(pos,c)
+                path=QPainterPath()
+                for x in range(-206,207,2):
+                    y=math.exp(-(x/114)**2)*(24+17*u)*math.sin(x/39+j*1.95+u*1.48)
+                    if x==-206:path.moveTo(x,y)
+                    else:path.lineTo(x,y)
+                p.setPen(QPen(g,.87))
+                p.drawPath(path)
+        p.end()
+
+class Editor(QTextEdit):
+    submit=Signal()
+    def keyPressEvent(self,e):
+        if e.key() in (Qt.Key_Return,Qt.Key_Enter) and not e.modifiers() & Qt.ShiftModifier:
+            self.submit.emit()
+        else: super().keyPressEvent(e)
+
+class Transcript(QTextBrowser):
+    def loadResource(self,*args):
+        return None
+
+SECTIONS={'Proyectos':'FolderClosed','Estudios':'GraduationCap','Agenda':'CalendarDays',
+          'Tareas':'ListChecks','Biblioteca':'BookOpen','Memoria':'Brain','Investigación':'Globe'}
+
+class Window(QWidget):
+    def __init__(self,path=DATA):
+        super().__init__()
+        self.store=Store(path)
+        self.sql=self.store.run
+        self.light=bool(self.sql("select 1 from prefs where key='light' and val='1'").fetchone())
+        self.chat=self.worker=self.file=None
+        self.archived=self.web=self.temp=False
+        self.temp_rows=[]
+        self.setWindowTitle('DARAS AI')
+        self.setWindowIcon(icon('Sparkles','#569fff'))
+        self.resize(1170,690)
+        self.setMinimumSize(820,580)
+        layout=box(self,True,0)
+        self.side=side=QFrame(objectName='side')
+        side.setFixedWidth(235)
+        layout.addWidget(side)
+        nav=box(side,gap=2)
+        nav.setContentsMargins(14,17,14,13)
+        nav.addWidget(btn('SquarePen','Nuevo chat',self.new,style='new',color='#91c6ff'))
+        nav.addSpacing(6)
+        self.search=QLineEdit(placeholderText='Buscar chats')
+        self.search.addAction(icon('Search'),QLineEdit.LeadingPosition)
+        self.search.setClearButtonEnabled(True)
+        self.search.textChanged.connect(self.refresh)
+        nav.addWidget(self.search)
+        for label in ['Espacios','Historial']:
+            title=QLabel(label,objectName='label')
+            nav.addWidget(title)
+            if label=='Espacios':
+                for name,sym in SECTIONS.items():
+                    nav.addWidget(btn(sym,name,lambda s=name:self.section(s),style='nav'))
+        self.history=QListWidget()
+        self.history.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.history.setTextElideMode(Qt.ElideRight)
+        self.history.itemClicked.connect(self.open_chat)
+        self.history.itemActivated.connect(self.open_chat)
+        nav.addWidget(self.history,1)
+        self.archive=btn('Archive','Archivados',self.archives,style='nav')
+        nav.addWidget(self.archive)
+        nav.addWidget(btn('Settings','Configuración',self.settings,style='nav'))
+        body=box(gap=0)
+        layout.addLayout(body,1)
+        bar=box(h=True,gap=5)
+        bar.setContentsMargins(16,12,17,8)
+        body.addLayout(bar)
+        bar.addWidget(btn('PanelLeft','',lambda:side.setVisible(not side.isVisible()),'Alternar barra lateral'))
+        self.heading=QLabel('Nuevo chat',objectName='heading')
+        bar.addWidget(self.heading,1)
+        self.status=QLabel('●  Local',objectName='status')
+        bar.addWidget(self.status)
+        bar.addWidget(btn('Ellipsis','',self.menu,'Opciones del chat'))
+        middle=box(h=True)
+        body.addLayout(middle,1)
+        middle.addStretch()
+        center=QWidget()
+        center.setMaximumWidth(790)
+        center.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Expanding)
+        middle.addWidget(center,100)
+        middle.addStretch()
+        main=box(center,gap=10)
+        main.setContentsMargins(30,0,30,18)
+        self.hero=QWidget()
+        hero=box(self.hero,gap=0)
+        hero.addStretch(4)
+        hero.addWidget(Wave())
+        hero.addWidget(QLabel('¿Qué tienes en mente?',alignment=Qt.AlignCenter,objectName='greeting'))
+        hero.addSpacing(21)
+        main.addWidget(self.hero,2)
+        self.transcript=Transcript()
+        self.transcript.setOpenLinks(False)
+        self.transcript.setPlaceholderText('Pensando…')
+        main.addWidget(self.transcript,10)
+        self.actions=QWidget()
+        acts=box(self.actions,True)
+        for sym,tip,fn in [('Copy','Copiar respuesta',self.copy),('RotateCcw','Regenerar',self.retry),('Pencil','Editar última pregunta',self.edit)]:
+            acts.addWidget(btn(sym,'',fn,tip))
+        acts.addStretch()
+        self.find=QLineEdit(placeholderText='Buscar en este chat')
+        self.find.setMaximumWidth(180)
+        self.find.returnPressed.connect(self.locate)
+        acts.addWidget(self.find)
+        main.addWidget(self.actions)
+        self.info=QLabel(objectName='info',wordWrap=True)
+        self.info.hide()
+        main.addWidget(self.info)
+        frame=QFrame(objectName='composer')
+        composer=box(frame)
+        composer.setContentsMargins(13,11,12,11)
+        self.attachment=btn('X','',self.detach,'Quitar adjunto',style='chip')
+        self.attachment.hide()
+        composer.addWidget(self.attachment)
+        self.editor=Editor(placeholderText='Escribe un mensaje…')
+        self.editor.setAcceptRichText(False)
+        self.editor.setFixedHeight(52)
+        self.editor.submit.connect(self.submit)
+        composer.addWidget(self.editor)
+        tools=box(h=True)
+        tools.addWidget(btn('Paperclip','',self.attach,'Adjuntar texto, PDF o Word'))
+        self.online=btn('Globe','Investigar',self.network,'Buscar en internet con confirmación','chip')
+        tools.addWidget(self.online)
+        tools.addStretch()
+        self.send=btn('ArrowUp','',self.send_stop,'Enviar','send','#ffffff')
+        self.send.setFixedSize(37,37)
+        tools.addWidget(self.send)
+        composer.addLayout(tools)
+        main.addWidget(frame)
+        self.suggestions=QWidget()
+        chips=box(self.suggestions,True,9)
+        chips.setContentsMargins(0,9,0,0)
+        chips.addStretch()
+        for sym,label,prefix,color in [('Lightbulb','Aprender','Explícame paso a paso ','#f4c778'),('PenLine','Redactar','Ayúdame a redactar ','#75d9cb'),('CodeXml','Programar','Ayúdame a programar ','#a798ff'),('CalendarDays','Planificar','Hazme un plan para ','#79afff')]:
+            chips.addWidget(btn(sym,label,lambda s=prefix:self.prefill(s),style='chip',color=color))
+        chips.addStretch()
+        main.addWidget(self.suggestions)
+        self.spacer=QWidget()
+        main.addWidget(self.spacer,1)
+        QShortcut('Ctrl+N',self,activated=self.new)
+        QShortcut('Ctrl+K',self,activated=lambda:(side.show(),self.search.setFocus()))
+        QShortcut('Ctrl+F',self,activated=self.find.setFocus)
+        self.theme()
+        self.new()
+
+    def theme(self):
+        bg,side,field,edge,fg,muted,hover,accent,active=(
+            ('#f5f8fe','#eaf0fa','#ffffff','#d3deef','#152645','#486180','#dce8fa','#205caa','#d4e5ff')
+            if self.light else ('#090f1d','#0d1526','#111d32','#253650','#e5efff','#9baccc','#192942','#85bcff','#18335a'))
+        self.setStyleSheet(f"""
+        QWidget {{background:{bg};color:{fg};font: 400 14px 'Noto Sans';border:none}}
+        QFrame#side {{background:{side};border-right:1px solid {edge}}}
+        QLabel,QPushButton,QListWidget,QTextEdit {{background:transparent}}
+        QPushButton {{border-radius:8px;padding:7px 9px;color:{muted};font-weight:500}}
+        QPushButton:hover,QListWidget::item:hover {{background:{hover};color:{fg}}}
+        QPushButton#new,QPushButton#nav {{text-align:left;padding-left:12px;color:{fg};min-height:20px}}
+        QPushButton#new {{background:{active};color:{accent};padding:11px 12px;font-weight:700}}
+        QPushButton#new:hover {{border:1px solid {accent};padding:10px 11px}}
+        QLabel#label {{color:{muted};font-size:12px;font-weight:bold;padding:13px 10px 6px}}
+        QLabel#heading {{font-weight:600;padding-left:5px}}
+        QLabel#greeting {{font-size:33px;font-weight:700}}
+        QLabel#status {{color:{accent};font-size:12px;background:{active};padding:5px 12px;border-radius:12px}}
+        QLabel#info {{color:{accent};font-size:13px}}
+        QListWidget::item {{padding:7px 10px;border-radius:7px;color:{muted}}}
+        QListWidget::item:selected {{background:{active};color:{fg}}}
+        QLineEdit,QDateEdit,QDialog QTextEdit {{background:{field};border:1px solid {edge};border-radius:9px;padding:7px}}
+        QLineEdit:focus {{border:1px solid {accent}}}
+        QFrame#composer {{background:{field};border:1px solid {edge};border-radius:20px}}
+        QTextEdit {{font-size:16px;selection-background-color:#3168aa}}
+        QPushButton#send {{background:#397ff2;border-radius:18px}}
+        QPushButton#send:hover {{background:#579bff}}
+        QPushButton#chip {{border:1px solid {edge};border-radius:16px;padding:7px 13px;font-size:13px}}
+        QPushButton#chip:hover {{background:{hover};border-color:{accent}}}
+        QMenu {{background:{field};border:1px solid {edge};padding:5px}}
+        QMenu::item {{padding:8px 18px}}
+        QMenu::item:selected {{background:{active}}}
+        QScrollBar:vertical {{width:6px;background:transparent}}
+        QScrollBar::handle:vertical {{background:{edge};border-radius:3px;min-height:22px}}
+        QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical {{height:0}}
+        """)
+        self.render()
+
+    def rows(self):
+        if self.temp:return self.temp_rows
+        return list(self.sql('select role,body from turns where chat=? order by id',self.chat))
+
+    def render(self):
+        rows=self.rows()
+        self.hero.setVisible(not rows)
+        self.suggestions.setVisible(not rows)
+        self.spacer.setVisible(not rows)
+        self.transcript.setVisible(bool(rows))
+        self.actions.setVisible(bool(rows) and not self.worker)
+        self.transcript.clear()
+        for role,text in rows:
+            if role=='user':
+                self.transcript.setTextColor(QColor('#205caa' if self.light else '#85bcff'))
+                self.transcript.insertPlainText(text+'\n\n')
+            else:
+                self.transcript.setTextColor(QColor('#152645' if self.light else '#e5efff'))
+                self.transcript.textCursor().insertMarkdown(text)
+                self.transcript.insertPlainText('\n\n')
+        self.transcript.setTextColor(QColor('#152645' if self.light else '#e5efff'))
+        self.transcript.ensureCursorVisible()
+
+    def refresh(self):
+        self.history.clear()
+        for key,title in self.store.history(self.search.text(),self.archived):
+            item=QListWidgetItem(title)
+            item.setData(Qt.UserRole,key)
+            self.history.addItem(item)
+            if key==self.chat:self.history.setCurrentItem(item)
+        if not self.history.count():
+            item=QListWidgetItem('Sin resultados' if self.search.text() else 'Sin conversaciones')
+            item.setFlags(Qt.NoItemFlags)
+            self.history.addItem(item)
+
+    def archives(self):
+        self.archived=not self.archived
+        self.archive.setText('  Volver al historial' if self.archived else '  Archivados')
+        self.refresh()
+
+    def new(self,temp=False):
+        if self.worker:return
+        self.chat=None
+        self.temp=temp
+        self.temp_rows=[]
+        self.heading.setText('Chat temporal' if temp else 'Nuevo chat')
+        self.editor.clear()
+        self.detach()
+        self.info.hide()
+        self.network(False)
+        self.render()
+        self.refresh()
+        self.editor.setFocus()
+
+    def open_chat(self,item):
+        if self.worker:return
+        key=item.data(Qt.UserRole)
+        title=item.text()
+        self.new()
+        self.chat=key
+        self.heading.setText(title[:42])
+        self.render()
+        self.refresh()
+
+    def prefill(self,text):
+        self.editor.setPlainText(text)
+        self.editor.moveCursor(self.editor.textCursor().MoveOperation.End)
+        self.editor.setFocus()
+
+    def network(self,state=None):
+        self.web=not self.web if state is None else state
+        self.status.setText('●  Consulta web' if self.web else '●  Local')
+        self.online.setText('  Desactivar web' if self.web else '  Investigar')
+        self.editor.setPlaceholderText('Escribe la consulta que quieres enviar a la web…' if self.web else 'Escribe un mensaje…')
+
+    def warn(self,s):
+        self.info.setText(s)
+        self.info.show()
+
+    def confirm(self,text):
+        return QMessageBox.question(self,'Confirmar',text,QMessageBox.Yes|QMessageBox.No,QMessageBox.No)==QMessageBox.Yes
+
+    def detach(self):
+        self.file=None
+        self.attachment.hide()
+
+    def attach(self):
+        path,_=QFileDialog.getOpenFileName(self,'Adjuntar documento','','Documentos (*.txt *.md *.csv *.py *.json *.pdf *.docx)')
+        if path:
+            try:
+                self.file=(Path(path).name,read_file(Path(path)))
+                self.attachment.setText('  '+self.file[0][:45])
+                self.attachment.show()
+                if len(self.file[1])>5000:self.warn('Se incluirán los primeros 5000 caracteres del documento.')
+            except Exception as e:self.warn(str(e))
+
+    def send_stop(self):
+        if self.worker:
+            self.worker.requestInterruption()
+            self.warn('Deteniendo…')
+        else:self.submit()
+
+    def add(self,role,text):
+        if self.temp:self.temp_rows.append((role,text))
+        else:self.sql('insert into turns(chat,role,body) values(?,?,?)',self.chat,role,text)
+
+    def submit(self):
+        question=self.editor.toPlainText().strip()
+        if self.worker or not question:return
+        if self.web:
+            if self.file:return self.warn('Quita el adjunto para investigar en internet.')
+            if not self.confirm('¿Enviar solo esta consulta a los buscadores públicos?\n\n'+question):return
+        if not self.chat and not self.temp:
+            self.chat=self.sql('insert into chats(title) values(?)',question[:60]).lastrowid
+            self.heading.setText(question[:42])
+            self.search.clear()
+            if self.archived:self.archives()
+        query=question
+        if self.file:
+            query+='\n\nDocumento: '+self.file[0]+'\n'+self.file[1][:5000]
+        self.add('user',query)
+        self.detach()
+        self.editor.clear()
+        req=dict(messages=self.temp_rows[-10:]) if self.temp else self.store.context(self.chat,question)
+        self.answer=''
+        self.failed=''
+        self.worker=Worker(req,question if self.web else '')
+        self.worker.piece.connect(self.receive)
+        self.worker.error.connect(self.failure)
+        self.worker.finished.connect(self.finish)
+        self.history.setEnabled(False)
+        self.online.setEnabled(False)
+        self.send.setIcon(icon('Square','#ffffff'))
+        self.send.setToolTip('Detener respuesta')
+        self.warn('Buscando fuentes…' if self.web else 'Pensando en local…')
+        self.render()
+        self.refresh()
+        self.worker.start()
+
+    def failure(self,msg):
+        self.failed=msg
+
+    def receive(self,text):
+        if not self.worker or self.worker.isInterruptionRequested():return
+        self.info.hide()
+        self.answer+=text
+        bar=self.transcript.verticalScrollBar()
+        follow=bar.value()>=bar.maximum()-30
+        cursor=self.transcript.textCursor()
+        cursor.movePosition(cursor.MoveOperation.End)
+        cursor.insertText(text)
+        if follow:bar.setValue(bar.maximum())
+
+    def finish(self):
+        worker=self.worker
+        self.worker=None
+        if self.answer:
+            self.add('assistant',self.answer)
+            if worker.web and not self.temp and self.confirm('¿Guardar estas fuentes para consultarlas sin conexión en Investigación?'):
+                self.sql("insert into notes(section,body,day) values('Investigación',?,?)",worker.web+'\n'+self.answer,'')
+        self.info.hide()
+        if self.failed:self.warn(self.failed)
+        self.history.setEnabled(True)
+        self.online.setEnabled(True)
+        self.network(False)
+        self.send.setIcon(icon('ArrowUp','#ffffff'))
+        self.send.setToolTip('Enviar')
+        self.render()
+        worker.deleteLater()
+
+    def closeEvent(self,e):
+        if self.worker:
+            self.send_stop()
+            self.warn('Deteniendo la respuesta. Vuelve a cerrar cuando termine.')
+            e.ignore()
+        else:
+            self.store.db.close()
+            e.accept()
+
+    def copy(self):
+        for role,s in reversed(self.rows()):
+            if role=='assistant':
+                QApplication.clipboard().setText(s)
+                return self.warn('Respuesta copiada.')
+
+    def edit(self):
+        for role,s in reversed(self.rows()):
+            if role=='user':
+                self.network(False)
+                self.prefill(s)
+                return
+
+    def retry(self):
+        self.edit()
+        self.submit()
+
+    def locate(self):
+        if not self.transcript.find(self.find.text()):
+            self.transcript.moveCursor(self.transcript.textCursor().MoveOperation.Start)
+            self.transcript.find(self.find.text())
+
+    def menu(self):
+        if self.worker:return
+        m=QMenu(self)
+        m.addAction('Nuevo chat',self.new)
+        m.addAction('Chat temporal',lambda:self.new(True))
+        if self.chat:
+            archived=self.sql('select archived from chats where id=?',self.chat).fetchone()[0]
+            m.addAction('Restaurar' if archived else 'Archivar',self.toggle_archive)
+            m.addAction('Eliminar conversación',self.remove)
+        m.exec(self.cursor().pos())
+
+    def toggle_archive(self):
+        self.sql('update chats set archived=1-archived where id=?',self.chat)
+        self.new()
+
+    def remove(self):
+        if self.confirm('¿Eliminar esta conversación y todos sus mensajes?'):
+            self.sql('delete from chats where id=?',self.chat)
+            self.new()
+
+    def settings(self):
+        m=QMenu(self)
+        m.addAction('Usar tema oscuro' if self.light else 'Usar tema claro',self.switch)
+        m.addAction('Borrar todo el historial',self.wipe)
+        m.addAction('Acerca de',lambda:QMessageBox.information(self,'Acerca de','DARAS AI · Dirix24\nQwen2.5 1.5B Instruct · Q4_K_M\nCPU · 4096 tokens de contexto\nDatos locales sin cifrar en la carpeta de la aplicación.\nLa memoria se gestiona por separado.'))
+        m.exec(self.cursor().pos())
+
+    def switch(self):
+        if self.worker:return self.warn('Espera a que termine la respuesta.')
+        self.light=not self.light
+        self.sql("insert or replace into prefs values('light',?)",str(int(self.light)))
+        self.theme()
+
+    def wipe(self):
+        if self.worker:return self.warn('Detén la respuesta antes de borrar.')
+        if self.confirm('¿Borrar todos los chats, incluidos los archivados? La memoria y las notas se conservarán.'):
+            self.sql('delete from chats')
+            self.new()
+
+    def section(self,name):
+        dialog=QDialog(self)
+        dialog.setWindowTitle(name)
+        dialog.resize(615,470)
+        panel=box(dialog,gap=10)
+        panel.setContentsMargins(20,18,20,18)
+        panel.addWidget(QLabel(name,objectName='heading'))
+        if name in ('Memoria','Biblioteca','Investigación'):
+            panel.addWidget(QLabel('El chat local puede usar estos textos como contexto. Los chats temporales los omiten.',wordWrap=True))
+        search=QLineEdit(placeholderText='Buscar en '+name.lower())
+        panel.addWidget(search)
+        items=QListWidget()
+        panel.addWidget(items,1)
+        edit=QTextEdit(placeholderText={'Agenda':'Describe tu evento…','Memoria':'Escribe lo que quieres que recuerde…','Tareas':'Añade una tarea…','Investigación':'Escribe una consulta o guarda una nota…'}.get(name,'Escribe una nota…'))
+        edit.setAcceptRichText(False)
+        edit.setFixedHeight(120)
+        panel.addWidget(edit)
+        date=QDateEdit(QDate.currentDate(),calendarPopup=True)
+        if name=='Agenda':panel.addWidget(date)
+        tools=box(h=True)
+        panel.addLayout(tools)
+        def reload():
+            items.clear()
+            for key,body,day,done in self.sql('select id,body,day,done from notes where section=? order by day,id desc',name):
+                if search.text().casefold() not in body.casefold():continue
+                entry=QListWidgetItem(('✓  ' if done else '')+(day+'   ' if day else '')+body.splitlines()[0][:75])
+                entry.setData(Qt.UserRole,(key,body,day))
+                items.addItem(entry)
+        def choose(item):
+            key,body,day=item.data(Qt.UserRole)
+            edit.setPlainText(body)
+            if day:date.setDate(QDate.fromString(day,Qt.ISODate))
+        def clear():
+            items.setCurrentRow(-1)
+            edit.clear()
+        def save():
+            body=edit.toPlainText().strip()
+            if not body:return
+            day=date.date().toString(Qt.ISODate) if name=='Agenda' else ''
+            if items.currentItem():
+                self.sql('update notes set body=?,day=? where id=?',body,day,items.currentItem().data(Qt.UserRole)[0])
+            else:self.sql('insert into notes(section,body,day) values(?,?,?)',name,body,day)
+            clear()
+            reload()
+        def change(delete):
+            if not items.currentItem():return
+            key=items.currentItem().data(Qt.UserRole)[0]
+            if delete:
+                if not self.confirm('¿Eliminar este elemento?'):return
+                self.sql('delete from notes where id=?',key)
+            else:self.sql('update notes set done=1-done where id=?',key)
+            clear()
+            reload()
+        def use():
+            if self.worker:return
+            body=edit.toPlainText().strip()
+            dialog.accept()
+            self.new()
+            self.network(name=='Investigación')
+            self.prefill(('Prepara un plan de estudio con ejercicios sobre: ' if name=='Estudios' else '')+body)
+        def import_doc():
+            filename,_=QFileDialog.getOpenFileName(dialog,'Guardar en biblioteca','','Documentos (*.txt *.md *.csv *.pdf *.docx)')
+            if filename:
+                try:
+                    text=read_file(Path(filename))
+                    clear()
+                    edit.setPlainText(Path(filename).name+'\n'+text)
+                except Exception as e:QMessageBox.warning(dialog,'Documento',str(e))
+        items.itemClicked.connect(choose)
+        items.itemActivated.connect(choose)
+        search.textChanged.connect(reload)
+        tools.addWidget(btn('Plus','Nuevo',clear))
+        tools.addWidget(btn('Check','Guardar',save,style='new'))
+        if name=='Tareas':tools.addWidget(btn('ListChecks','Alternar estado',lambda:change(False)))
+        if name=='Biblioteca':tools.addWidget(btn('Paperclip','',import_doc,'Importar documento'))
+        if name!='Memoria':tools.addWidget(btn('MessageSquare','Buscar web' if name=='Investigación' else 'Usar en chat',use))
+        tools.addStretch()
+        tools.addWidget(btn('Trash2','',lambda:change(True),'Eliminar'))
+        reload()
+        dialog.exec()
+
+def launch():
+    os.umask(0o077)
+    app=QApplication(sys.argv)
+    guard=QLockFile(str(BASE/'daras.lock'))
+    if not guard.tryLock(0):
+        QMessageBox.warning(None,'Inicio','La aplicación ya está abierta o la carpeta no permite escribir.')
+        return 1
+    window=Window()
+    window.show()
+    return app.exec()
+
+if __name__=='__main__':
+    sys.exit(launch())

@@ -1,73 +1,47 @@
-# Daras — compañero personal
+# DARAS AI · Escritorio
 
-Prototipo portable con interfaz gráfica azul oscuro y negra. El ejecutable incluido está preparado para **Linux de 64 bits (x86_64)**.
+Asistente personal de Dirix24 con ventana nativa de Qt 6, inferencia local y datos portables. Versión de desarrollo para Linux x86-64. Las pruebas de Windows y macOS están pendientes.
 
-## Abrir
+## Abrir en Linux
 
-1. Descarga y extrae toda la carpeta en la USB.
-2. Abre la carpeta que contiene el ejecutable `Daras`.
-3. Haz doble clic en `Daras` y elige **Ejecutar** si el escritorio lo pregunta.
+1. Extrae el paquete completo en una carpeta con permisos de escritura y ejecución.
+2. Mantén juntos `Daras`, `_internal` y `qwen.gguf`.
+3. Abre **Daras** con doble clic. Si el gestor pregunta, elige Ejecutar. No necesitas instalar Python ni un navegador.
 
-No hace falta instalar Python, NumPy ni paquetes de la aplicación. El runtime y el modelo van dentro del ejecutable. Para comprobar el modelo desde una terminal: `./Daras --verificar-modelo` (debe mostrar `2 + 2 = 4`). Linux proporciona el cargador y entorno gráfico habituales. La USB debe permitir ejecutar programas y escribir archivos.
+El fichero Daras de la raíz del repositorio es el prototipo histórico. El paquete de escritorio se genera con noche.py. No uses el ZIP automático de código fuente como instalador.
 
-Daras crea `biblioteca.sqlite3`, `config.json` y `daras_cerebro_memoria.json` junto al ejecutable. La carpeta debe permitir escritura.
+## Uso
 
-## Ejecutar la versión actual del código
+- Envía con Intro. Mayús + Intro añade una línea. Pulsa el cuadrado para detener. Ctrl + N abre otro chat, Ctrl + K busca en el historial y Ctrl + F busca en la conversación.
+- El menú de tres puntos permite archivar, restaurar, borrar y abrir un chat temporal. Editar y regenerar añaden un turno nuevo conservando el anterior.
+- El clip admite TXT, Markdown, código Python, CSV, JSON, PDF con texto y DOCX. El chat incluye los primeros 5000 caracteres. Para PDF se leen hasta 40 páginas. Si se agota el contexto, acorta el mensaje.
+- Escribe una preferencia en Memoria y pulsa Guardar. El modelo puede recuperar recuerdos y fragmentos relacionados del historial, la Biblioteca y las investigaciones guardadas. El contexto es limitado y la recuperación usa coincidencias de palabras. No se reentrena el modelo.
+- En Estudios escribe un tema y elige Usar en chat para preparar un plan. Proyectos conserva notas, Agenda organiza eventos por fecha y Tareas permite marcar el estado.
+- Investigar solicita confirmación para enviar exclusivamente el texto de la consulta a buscadores externos. No envía adjuntos ni historial. Las solicitudes iniciadas pueden continuar al pulsar detener. Verifica los extractos con sus fuentes.
+- Configuración cambia el tema y permite borrar todos los chats. Los recuerdos, notas y documentos se gestionan por separado.
 
-Los cambios de consentimiento y conservación de datos descritos aquí
-están en el código fuente. El binario histórico `Daras` no se reconstruyó.
-Para usarlos, instala Python con Tkinter y NumPy, y ejecuta desde el repositorio.
+## Datos y portabilidad
 
-```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install numpy
-.venv/bin/python -m unittest discover -s tests
-.venv/bin/python companiona.py
-```
+La base local espacio.sqlite3 se crea junto al programa. Está **sin cifrar**. Cierra la ventana antes de copiar o expulsar la unidad. Protege el dispositivo y guarda copias de seguridad. Un chat temporal omite la base de conversaciones y memoria. No garantiza borrado forense. Las bases antiguas se conservan aparte.
 
-## Qué hace
+Linux requiere bibliotecas del sistema compatibles con la compilación, entorno gráfico y un volumen que permita ejecutar archivos. Prueba realizada en un ASUS X550LC con Debian 13 y pantalla de 1366 × 768. No se ha certificado otro ordenador ni un USB físico.
 
-- Usa el modelo Cerebro que compartiste: transformer pequeño en NumPy, 190.528 parámetros, ejecutado en tu ordenador. No envía la conversación a un proveedor de IA.
-- Usa el modelo para saludos y conversación cotidiana. Las matemáticas sencillas van a una calculadora segura; `2 mas 2` debe devolver `2 + 2 = 4` aunque la búsqueda de Internet esté activada.
-- Para curiosidades, responde con lo que aprendió Cerebro. En preguntas sobre historia, sucesos, Roblox y otros temas que el modelo no conoce, reconoce el límite en vez de fingir que investigó.
-- Internet empieza apagado en cada sesión. Para enviar una consulta, activa **Dar acceso a Internet para investigar** y escribe `busca en internet: …`. Daras consulta DuckDuckGo, Wikipedia y Wikidata; añade Crossref y OpenAlex cuando la consulta pida estudios o información académica. Muestra los extractos y enlaces de origen. No presenta esos extractos como conclusiones generadas por el modelo.
-- Para buscar vídeos, especifica el tema en el mismo comando. El historial no se reutiliza para consultas externas.
-- Escribe `recuerda: ...` para guardar un recuerdo y `olvida: ...` para borrar los que coincidan.
+## Desarrollo
 
-## Límite del modelo
+Se eligió PySide6 Essentials por sus controles nativos, accesibilidad desde Python y compatibilidad directa con el motor, sin WebView, servidor ni proceso de navegador. Slint requeriría otra integración gráfica y Tauri añadiría un runtime web.
 
-Cerebro es un modelo experimental muy pequeño, entrenado desde cero con un corpus corto. Según las métricas que publica su repositorio, acierta respuestas exactas en el 47 % de reformulaciones de validación y generaliza mal a temas que no vio. Puede responder de forma corta, extraña o equivocada fuera de su corpus; por eso Daras deriva cuentas a la calculadora y temas externos a fuentes. No tiene la capacidad abierta de ChatGPT ni puede resumir fuentes web con comprensión fiable. Para mejorar conversaciones abiertas habría que ampliar y volver a entrenar el corpus o conectar otro modelo.
-
-La búsqueda no rastrea toda la web: consulta los conectores anteriores, guarda extractos breves y respeta los límites de esos servicios. No ofrece diagnóstico médico ni sustituye ayuda profesional. Las recomendaciones de vídeo son resultados de búsqueda, no una clasificación de calidad.
-
-Si quedan menos de 512 MB libres, limpia resultados de búsqueda de más de 90 días y conserva conversaciones y recuerdos.
-
-El ejecutable es solo para Linux x86_64; Windows y macOS necesitan paquetes distintos. El código y el checkpoint de Cerebro proceden de [tu repositorio](https://github.com/Dirix24/cerebro).
-# Daras-IA
-
-## Licencia y estado
-
-El código original de la aplicación Daras se distribuye bajo la [licencia MIT](LICENSE).
-La licencia de este cambio cubre el código propio de Daras. El modelo, el checkpoint,
-el código de Cerebro incluido y las dependencias del binario conservan sus
-atribuciones y condiciones de origen.
-
-Codex, una herramienta de IA de OpenAI, asistió con la implementación, las pruebas
-y esta documentación. Consulta la [auditoría de estabilidad](docs/STABILITY_AUDIT.md)
-para ver los límites de verificación y los requisitos pendientes de 1.0.
-
-## DARAS como especialista de CEREBRO
-
-`python3 -m especialista` recibe una línea JSON por entrada estándar.
-Ejemplo local, sin red:
+Usa Python 3.13 con Tk disponible para los conectores históricos. Ejecuta desde la raíz en un entorno virtual.
 
 ```sh
-printf '%s\n' '{"version":1,"accion":"planificar","objetivo":"Prototipo de robot","semilla":42}' | python3 -m especialista
+python -m pip install --prefer-binary --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu -r requirements-desktop.txt
+python -m unittest discover -s tests -v
+python -m PyInstaller -y -w -D --name Daras --add-data ui:ui --collect-all llama_cpp noche.py
 ```
 
-Este modo metódico registra planes, dependencias, estados, fuentes y
-estimaciones en la biblioteca SQLite. `replanificar` acepta los identificadores
-de tareas completadas. La simulación Monte Carlo usa una semilla y duraciones
-triangulares de referencia. `investigar` usa la biblioteca local, salvo que
-la solicitud autorizada indique `"red":true`. Cada extracto conserva su URL.
-La planificación actual sigue una plantilla y las duraciones son supuestos.
+Coloca el modelo [Qwen2.5 1.5B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) con nombre qwen.gguf junto al ejecutable o junto al paquete .app. SHA-256 esperado `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e`. No se descarga al abrir. Los artefactos de CI se construyen sin pesos y requieren esa copia antes de su distribución.
+
+## Licencias y alcance
+
+Código MIT. Qwen se distribuye bajo Apache 2.0. Qt y PySide6 se enlazan dinámicamente bajo LGPLv3. Lucide incluye licencia en ui. Consulta [el prototipo anterior](docs/LEGACY.md) y [la auditoría](docs/STABILITY_AUDIT.md).
+
+Faltan validación de red completa, aprendizaje neuronal continuo, migración de datos históricos, cifrado, voz, integración de arranque y edición booteable. Las respuestas pueden contener errores. No es una versión estable.

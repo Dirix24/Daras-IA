@@ -5,3 +5,8 @@ __pycache__/
 /biblioteca.sqlite3
 /biblioteca.sqlite3-*
 /daras_cerebro_memoria.json
+
+/espacio.json
+/espacio.tmp
+/*.gguf
+/*.spec
