@@ -1,22 +1,22 @@
 # Estado de implementación
 
-Actualizado el 14 de diciembre de 2026. Rama inicial main en bb5e356. La edición de escritorio sigue en desarrollo.
+Actualizado el 14 de diciembre de 2026. Edición Linux Aula sobre main en f6ef874. La edición de escritorio sigue en desarrollo.
 
 | Área | Comprobado | Trabajo pendiente |
 | --- | --- | --- |
-| Escritorio | Ventana Qt en Linux con inferencia real y biblioteca local. 27 pruebas locales. | Validación de accesibilidad y flujos completos en otros sistemas. |
-| Estudios | Fichas por materia, corrección literal y repaso con intervalos. Planificador diario de sesiones. | Evaluación razonada automática, diagnóstico de nivel y planes adaptativos. |
+| Escritorio | Ventana Qt en Linux con inferencia real y biblioteca local. 36 pruebas locales. | Validación de accesibilidad y flujos completos en otros sistemas. |
+| Estudios | Fichas, cinco materias de práctica guiada, cuatro niveles, correcciones explicadas, progresión, repaso y agenda adaptativa. | Evaluación libre razonada en asignaturas arbitrarias y seguimiento longitudinal del método. |
 | Organización | Comandos en español, fechas, prioridad, repetición diaria o semanal, vista por rango e ICS básico. | Notificaciones físicas en cada sistema, edición avanzada de proyectos, mes natural y recurrencias ICS completas. |
-| Investigación | Una consulta de prueba en segundo plano guardó 6325 caracteres en SQLite. Pausa y cancelación locales descartan resultados. | Lectura y contraste integral, caducidad, cuotas globales, más pruebas de red hostil y recuperación al desconectar. |
+| Investigación | Una consulta real programada encontró seis extractos de tres dominios y programó la siguiente ejecución semanal. Pausa y cancelación locales descartan resultados. | Contraste de afirmaciones en páginas completas, control de caducidad, cuotas globales y más pruebas con fuentes hostiles. |
 | Conversaciones | 161 turnos sintéticos, 25.685 tokens, recuperación correcta del primer código. Mensaje de más de 40.000 caracteres respondido. Paginación de 40 turnos. | Medición en historiales de años, resúmenes persistentes y búsqueda vectorial exhaustiva. |
-| Aprendizaje | Memoria explícita y recuperación de documentos, E5 multilingüe y panel de incorporaciones. | Detección sistemática de contradicciones, consolidación diaria y actualización autónoma. |
+| Aprendizaje | Memoria explícita y recuperación de documentos, E5 multilingüe y panel de incorporaciones. | Contradicciones de significado complejo, actualización basada en caducidad y validación prolongada. La consolidación diaria disponible se limita a registros autorizados, extractos y claves simples. |
 | Entrenamiento | Se validó el filtro de autorización, duplicados y separación de datos en entrenamiento/adaptar.py. | No se ejecutó el entrenamiento ni la integración con GGUF. Requiere pesos Transformers separados y una estación CUDA BF16. |
-| Voz | eSpeak NG produjo un WAV y Vosk reconoció el texto sintético en español. | Entrada y salida físicas, selección de voces, volumen y conversación continua. En Linux se requieren arecord y espeak-ng. |
+| Voz | eSpeak NG produjo un WAV y Vosk reconoció el texto sintético en español. | El modo de cinco turnos, voces y volumen están integrados. Faltan entrada y salida físicas y pruebas conversacionales prolongadas. En Linux se requieren arecord y espeak-ng. |
 | Privacidad | Migración SQLite, rechazo de contraseña errónea y de copia dañada, recuperación de respaldo, eliminación y apertura posterior. | Prueba prolongada de inactividad, cortes de corriente y bases grandes. El almacenamiento inicial está sin cifrar. |
-| Plataformas | Linux x86-64 probado en escritorio. Compilaciones de Linux ARM64 y Windows x64 verificadas en CI. | Dispositivos físicos, pruebas completas en macOS y Windows ARM64, firma y notarización. |
+| Plataformas | Linux x86-64 probado en escritorio. Las seis arquitecturas de la fase anterior terminaron de compilar en CI. Esta ampliación se ha empaquetado para Linux x86-64. | Dispositivos físicos, validación de la edición Aula fuera de Linux x86-64, firma y notarización. |
 | Auto Connect | Sin agentes instalados. | Registro de dispositivos, verificación de integridad, revocación y pruebas de montaje real. |
 | Booteable | Sin cambios en discos físicos. | No hay imagen validada. Faltan herramientas live-build y QEMU en el entorno de trabajo y ensayos BIOS y UEFI. |
-| Modelos | Qwen2.5 1.5B Q4_K_M. 194/200 respuestas de aritmética exactas. Panel CPU, memoria, batería y disco. | Comparación con modelos mayores, detección fiable de VRAM y selección automática. |
+| Modelos | Qwen2.5 1.5B Q4_K_M. 194/200 coincidencias aritméticas y 26/35 generales con Qwen. La herramienta numérica resolvió después las 200 operaciones. Perfiles de ahorro y selección local GGUF por recursos. Panel CPU, memoria, batería y disco. | Comparación con pesos mayores reales y detección fiable de VRAM. |
 | Distribución | ZIP local de desarrollo Linux con pesos, tokenizador y modelo de voz. | Paquete universal sin duplicación, USB real y Releases estables. |
 
 ## Reproducción
@@ -27,3 +27,7 @@ Actualizado el 14 de diciembre de 2026. Rama inicial main en bb5e356. La edició
 - [Compilación tras corregir el bloqueo de SQLite en Windows](https://github.com/Dirix24/Daras-IA/actions/runs/49362893496). [Reintento específico con MSVC ARM](https://github.com/Dirix24/Daras-IA/actions/runs/49362975391).
 
 Los pesos viven fuera del historial Git. No hay publicación estable de estos cambios.
+
+## Cambios de Linux Aula
+
+La práctica se verificó con una sesión interactiva Qt, progresión, respuestas fraccionarias equivalentes y 400 ejercicios generados. Los 400 casos son controles de consistencia, no una evaluación pedagógica independiente. Se registran resultados de las pruebas por área en [evaluacion](evaluacion/README.md). La distribución completa universal y la imagen arrancable continúan pendientes.

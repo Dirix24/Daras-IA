@@ -1,7 +1,7 @@
 """Interfaz de escritorio local. Los recursos y datos viajan con la carpeta."""
 import os, sys, threading
 from pathlib import Path
-import continuidad, boveda, gestion, shutil
+import continuidad, boveda, gestion, shutil, aula, conocimiento, recursos
 from escritorio import Tools
 from PySide6.QtWidgets import QInputDialog
 from PySide6.QtCore import QTimer
@@ -19,8 +19,12 @@ def generate(req):
     with lock:
         if model is None:
             from llama_cpp import Llama
-            model = Llama(model_path=str(BASE/'qwen.gguf'), n_ctx=4096,
-                          n_threads=min(2,os.cpu_count() or 2), verbose=False, chat_format='chatml')
+            chosen,threads=recursos.choose(BASE)
+            try:
+                model=Llama(model_path=str(chosen),n_ctx=4096,n_threads=threads,verbose=False,chat_format='chatml')
+            except Exception:
+                if chosen==BASE/'qwen.gguf':raise
+                model=Llama(model_path=str(BASE/'qwen.gguf'),n_ctx=4096,n_threads=threads,verbose=False,chat_format='chatml')
         system = 'Responde en español, de forma clara y precisa. Si desconoces algo, dilo.'
         system += '\nPreferencias del usuario: ' + req.get('memory','')[:500]
         extra=continuidad.recall(req,BASE/'modelos')
@@ -65,7 +69,7 @@ class Store:
         create table if not exists turns(id integer primary key,chat integer references chats on delete cascade,role text,body text);
         create table if not exists notes(id integer primary key,section text,body text,day text,done integer default 0);
         create table if not exists prefs(key text primary key,val text);
-        """ + gestion.SCHEMA)
+        """ + gestion.SCHEMA + aula.SCHEMA + conocimiento.SCHEMA)
     def run(self,sql,*params):
         with self.db:
             cur=self.db.execute(sql,params)
@@ -106,9 +110,14 @@ class Worker(QThread):
                 if self.isInterruptionRequested(): return
                 if not pages:
                     raise ValueError('No se encontraron fuentes accesibles. Comprueba tu conexión.')
-                for page in pages[:5]:
-                    self.piece.emit('**'+page['title']+'**\n\n'+page['extract'][:650]+'\n\n'+page['url']+'\n\n')
+                summary=conocimiento.contrast(pages,self.web)
+                if not summary:raise ValueError('No se recuperaron extractos verificables.')
+                self.piece.emit(summary)
             else:
+                calculation=aula.simple_math(self.req['messages'][-1][1])
+                if calculation is not None:
+                    self.piece.emit(calculation)
+                    return
                 for word in generate(self.req):
                     if self.isInterruptionRequested(): break
                     self.piece.emit(word)
@@ -408,6 +417,7 @@ class Window(Tools,QWidget):
 
     def new(self,temp=False):
         if self.worker:return
+        if self.handsfree:self.stop_voice()
         self.limit=40
         self.chat=None
         self.temp=temp
@@ -476,7 +486,8 @@ class Window(Tools,QWidget):
     def submit(self):
         question=self.editor.toPlainText().strip()
         if self.worker or not question:return
-        if not (self.web or self.temp or self.file) and self.command(question):return
+        if self.handsfree and (self.file or self.web or not self.dictation):self.stop_voice()
+        if not (self.handsfree or self.web or self.temp or self.file) and self.command(question):return
         if self.web:
             if self.file:return self.warn('Quita el adjunto para investigar en internet.')
             if not self.confirm('¿Enviar solo esta consulta a los buscadores públicos?\n\n'+question):return
@@ -536,6 +547,7 @@ class Window(Tools,QWidget):
         self.send.setIcon(icon('ArrowUp','#ffffff'))
         self.send.setToolTip('Enviar')
         self.render()
+        self.voice_answer(worker)
         worker.deleteLater()
 
     def closeEvent(self,e):
@@ -551,6 +563,7 @@ class Window(Tools,QWidget):
         else:
             self.timer.stop()
             self.idle.stop()
+            self.handsfree=False
             self.speech.kill()
             self.tray.hide()
             self.store.db.close()
@@ -606,7 +619,9 @@ class Window(Tools,QWidget):
         m.addAction('Investigación programada',self.queue)
         m.addAction('Seguridad y copias',self.security)
         if self.store.vault:m.addAction('Bloqueo por inactividad',self.set_idle)
-        m.addAction('Aprendizaje y recursos',self.resources)
+        if shutil.which('espeak-ng'):m.addAction('Voz y conversación',self.voice_options)
+        m.addAction('Informe de aprendizaje',self.learning)
+        m.addAction('Modelo y recursos',self.resources)
         m.addAction('Borrar todo el historial',self.wipe)
         m.addAction('Acerca de',lambda:QMessageBox.information(self,'Acerca de','DARAS AI · Dirix24\nQwen2.5 1.5B Instruct · Q4_K_M\nCPU · 4096 tokens de contexto\nCifrado opcional en Seguridad y copias.\nLa memoria se gestiona por separado.'))
         m.exec(self.cursor().pos())
@@ -658,7 +673,9 @@ class Window(Tools,QWidget):
         panel=box(dialog,gap=10)
         panel.setContentsMargins(20,18,20,18)
         panel.addWidget(QLabel(name,objectName='heading'))
-        if name=='Estudios':panel.addWidget(btn('GraduationCap','Exámenes, progreso y repaso',self.study))
+        if name=='Estudios':panel.addWidget(btn('Sparkles','Práctica adaptativa',lambda:aula.Tutor(self).exec(),style='new'))
+        if name=='Memoria':panel.addWidget(btn('BookOpen','Informe de aprendizaje',self.learning))
+        if name=='Estudios':panel.addWidget(btn('GraduationCap','Fichas, progreso y repaso',self.study))
         if name in ('Agenda','Tareas'):panel.addWidget(btn('CalendarDays','Calendario e intercambio .ics',self.calendar_menu))
         if name=='Investigación':panel.addWidget(btn('Globe','Cola y programación',self.queue))
         if name in ('Memoria','Biblioteca','Investigación'):

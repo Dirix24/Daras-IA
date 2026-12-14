@@ -6,13 +6,23 @@ Asistente personal de Dirix24 para estudiar y organizar el trabajo con inferenci
 
 [Guía de uso](docs/USO.md) · [Estado de implementación](IMPLEMENTATION_STATUS.md) · [Compilaciones](https://github.com/Dirix24/Daras-IA/actions) · [Versiones](https://github.com/Dirix24/Daras-IA/releases)
 
+## Linux · Aula adaptativa
+
+En **Estudios → Práctica adaptativa** puedes practicar cálculo, fracciones, programación, razonamiento y español. Las sesiones de 3 a 30 preguntas incluyen correcciones explicadas. La planificación reparte los repasos a partir de tus aciertos y errores. Para estudiar una materia propia, añade fichas o utiliza el chat y la biblioteca.
+
+![Corrección real de una práctica de fracciones](docs/aula.png)
+
+La nueva edición Linux incluye consolidación de memoria y documentos al cambiar de día, revisión de preferencias contradictorias e investigación periódica autorizada por tema. La comparación de extractos destaca dominios, cifras y palabras comunes. No determina automáticamente qué afirmaciones son ciertas.
+
+[Informe de esta fase](FINAL_REPORT.md) · [Evaluación general](evaluacion/README.md) · [Datos de los 35 casos nuevos](evaluacion/general.jsonl)
+
 ## Abrir una distribución portable
 
 1. Extrae la carpeta completa en una unidad con permisos de escritura y ejecución.
 2. Mantén juntos el programa, la carpeta de dependencias, qwen.gguf y modelos. No mezcles archivos de distintos sistemas operativos.
 3. En Linux haz doble clic en Daras. En Windows abre Daras.exe. En macOS abre Daras.app. Los artefactos de CI carecen de modelos y son solo para desarrollo.
 
-No hay una versión estable verificada de esta edición. El archivo Daras de la raíz del repositorio corresponde al [prototipo histórico](docs/LEGACY.md). El ZIP de GitHub con el código fuente no es el paquete portable.
+No hay una versión estable verificada de esta edición. Los paquetes completos se publicarán cuando superen las pruebas de distribución y de hardware. El archivo Daras de la raíz del repositorio corresponde al [prototipo histórico](docs/LEGACY.md). El ZIP de GitHub con el código fuente no es el paquete portable.
 
 ## Funciones
 
@@ -34,13 +44,17 @@ No hay una versión estable verificada de esta edición. El archivo Daras de la 
 | boveda.py | Base en memoria con instantáneas Fernet y clave derivada mediante scrypt |
 | entrenamiento/ | [Experimento LoRA separado](entrenamiento/README.md), sin validación de entrenamiento |
 
-El equipo de referencia tiene CPU de dos núcleos físicos, cuatro hilos y unos 9 GiB de RAM. El motor usa hasta dos hilos y una ventana de 4096 tokens. Una unidad con 4 GiB libres permite alojar la carpeta Linux y el ZIP, pero los documentos y las copias consumen espacio adicional. Un volumen montado sin permisos de ejecución no permite el arranque directo.
+El equipo de referencia tiene CPU de dos núcleos físicos, cuatro hilos y unos 9 GiB de RAM. El motor usa hasta cuatro hilos y una ventana de 4096 tokens. En el equipo de referencia emplea dos hilos con alimentación normal. La selección de pesos ChatML opcionales considera la RAM disponible y la batería. Una unidad con 4 GiB libres permite alojar la carpeta Linux y el ZIP, pero los documentos y las copias consumen espacio adicional. Un volumen montado sin permisos de ejecución no permite el arranque directo.
 
 ## Pruebas y rendimiento
 
 Se comprobaron en Linux x86-64 la ventana, inferencia sin conexión, recuperación de datos, guardado de una consulta real y cifrado con recuperación. En una conversación sintética de 25.685 tokens el modelo recuperó el código del primer mensaje. La evaluación directa del modelo obtuvo 194 coincidencias estrictas en 200 consultas aritméticas en 184,705 segundos acumulados. Pico de memoria residente del proceso de prueba de 2.192.548 KiB. No mide razonamiento general, voz ni rendimiento en otras máquinas. [Resultados completos](evaluacion/resultados.jsonl).
 
 Las compilaciones de Linux ARM64, Windows x64 y ARM64, macOS Intel y Apple Silicon se comprueban por separado en Actions. Faltan validación física, firma y notarización cuando corresponda. Ningún resultado de compilación sustituye esas pruebas.
+
+La batería adicional de 35 consultas cortas obtuvo 26 coincidencias automáticas. Los cinco ejemplos de memoria prueban el contexto inmediato. Las coincidencias no son una medida general de inteligencia. El cálculo local añadido posteriormente resolvió las 200 operaciones de la primera batería con el mismo conjunto de entradas, sin alterar los resultados originales de Qwen.
+
+La interfaz permite autorizar una conversación de hasta cinco intervenciones en Linux. Requiere Vosk español, arecord y eSpeak NG. Las voces de lectura incluyen castellano, español latinoamericano, inglés y francés. El micrófono y la salida física siguen pendientes de validación.
 
 ## Privacidad y límites
 
