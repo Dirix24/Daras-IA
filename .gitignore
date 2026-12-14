@@ -15,3 +15,11 @@ __pycache__/
 /daras.lock
 /dist/
 /build/
+
+/modelos/
+*.vault
+*.part
+/entrenamiento/*.jsonl
+/entrenamiento/cache/
+/entrenamiento/*/
+!/entrenamiento/README.md

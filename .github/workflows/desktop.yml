@@ -2,7 +2,8 @@ name: Aplicaciones de escritorio
 on:
   workflow_dispatch:
   push:
-    branches: [dev/interfaz-nocturna]
+    branches: [dev/continuidad]
+    paths: ['*.py', 'ui/**', 'requirements-desktop.txt', '.github/workflows/desktop.yml']
 permissions:
   contents: read
 jobs:
@@ -10,22 +11,30 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: ${{ fromJSON(contains(github.event.head_commit.message, '[solo-win-arm]') && '["windows-11-arm"]' || '["windows-latest","windows-11-arm","macos-latest","macos-15-intel","ubuntu-24.04","ubuntu-24.04-arm"]') }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 35
+    env:
+      QT_QPA_PLATFORM: offscreen
+      CMAKE_BUILD_PARALLEL_LEVEL: '3'
+      CMAKE_ARGS: ${{ matrix.os == 'windows-11-arm' && '-DGGML_NATIVE=ON' || '-DGGML_NATIVE=OFF' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0
       - run: python -m pip install --prefer-binary --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu -r requirements-desktop.txt
       - run: python -m unittest discover -s tests -v
-      - run: python -m PyInstaller -y -w -D --name Daras --add-data ui:ui --collect-all llama_cpp noche.py
+      - run: python -m PyInstaller -y -w -D --name Daras --add-data ui:ui --collect-all llama_cpp --collect-binaries onnxruntime --collect-binaries vosk noche.py
       - if: runner.os == 'macOS'
         run: ditto -c -k --keepParent dist/Daras.app Daras-macOS.zip
       - if: runner.os == 'Windows'
         run: Compress-Archive -Path dist/Daras -DestinationPath Daras-Windows.zip
+      - if: runner.os == 'Linux'
+        run: cd dist && zip -qr ../Daras-Linux.zip Daras
       - uses: actions/upload-artifact@v4
         with:
-          name: Daras-${{ runner.os }}-sin-modelo
+          name: Daras-${{ matrix.os }}-sin-modelos
           path: Daras-*.zip
