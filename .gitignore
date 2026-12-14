@@ -10,3 +10,8 @@ __pycache__/
 /espacio.tmp
 /*.gguf
 /*.spec
+
+/espacio.sqlite3*
+/daras.lock
+/dist/
+/build/
