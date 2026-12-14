@@ -8,7 +8,7 @@
 
 Extrae la carpeta completa en una ubicación con escritura y ejecución. Abre Daras con doble clic. Qwen, E5, OCR español y Vosk se incluyen en el paquete. No se requiere un navegador, servidor web o instalación de Python. La aplicación guarda la base al lado del ejecutable. El cifrado se activa en Configuración. Conserva una copia de tu base antes de actualizar.
 
-- GitHub Actions en Ubuntu 24.04 generó un ZIP de aproximadamente 1,48 GB. Se comprobó el ejecutable extraído en una ruta distinta de la compilación, incluidos los pesos y una inferencia real. La verificación de la descarga compara el SHA-256 con el ZIP probado.
+- GitHub Actions en Ubuntu 24.04 generó un ZIP de 1.483.500.400 bytes. Tras publicarlo, el flujo descargó el ZIP y verificó su SHA-256, `37195638daa40ca0813741869ea24aa2a3c8f0bb5b3c77ea74e29e918c3e110d`. Se comprobó el ejecutable extraído en una ruta distinta de la compilación, incluidos los pesos y una inferencia real. La verificación de la descarga compara el SHA-256 con el ZIP probado.
 - La compilación local para el ASUS X550LC ocupa 1.466.688.733 bytes comprimida y unos 1,74 GB extraída. Su SHA-256 es `947be9d4b11371e564735bbc8862e97248f924add1280b0b9b7439e4b2f888a7`. Usa el fichero de verificación del mismo canal que la descarga. Las dos compilaciones son independientes.
 - La apertura con doble clic se verificó en Thunar con una copia local aislada. El paquete de GitHub se ensayó en modo gráfico sin pantalla. Queda pendiente comprobar ese binario concreto en MX Linux y en un USB físico.
 
