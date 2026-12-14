@@ -19,9 +19,16 @@ def digest(text,limit=260):
 def context(store,chat,question):
     recent=list(store.run('select id,role,body from turns where chat=? order by id desc limit 10',chat))[::-1]
     words=terms(question)
-    memories=[v for v, in store.run("select body from notes where section='Memoria' order by id desc")]
+    memories=[]
+    seen=set()
+    from conocimiento import preference,normalize
+    for v, in store.run("select body from notes where section='Memoria' order by id desc"):
+        key=preference(v)[0] or normalize(v)
+        if key not in seen:
+            memories.append(v)
+            seen.add(key)
     def sources():
-        for body, in store.run("select body from notes where section in ('Biblioteca','Investigación') order by id desc"):
+        for body, in store.run("select n.body from notes n left join indice i on i.nota=n.id where n.section in ('Biblioteca','Investigación') and (i.nota is null or i.nota in (select max(nota) from indice group by huella)) order by n.id desc"):
             yield from chunks(body)
         for body, in store.run('select body from turns where chat=? and id<? order by id desc',chat,recent[0][0] if recent else 0):
             yield from chunks(body)

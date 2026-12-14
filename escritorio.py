@@ -5,7 +5,7 @@ from pathlib import Path
 from PySide6.QtCore import QEvent,QThread,Signal,QTimer,QProcess,Qt
 from PySide6.QtWidgets import (QInputDialog,QMessageBox,QFileDialog,QMenu,QDialog,QVBoxLayout,
     QTextBrowser,QSystemTrayIcon,QApplication,QLineEdit)
-import gestion
+import gestion, conocimiento, recursos
 
 class Dictado(QThread):
     result=Signal(str)
@@ -26,7 +26,9 @@ class Dictado(QThread):
             while not self.isInterruptionRequested():
                 chunk=self.proc.stdout.read(4096)
                 if not chunk:break
-                if rec.AcceptWaveform(chunk):parts.append(json.loads(rec.Result())['text'])
+                if rec.AcceptWaveform(chunk):
+                    parts.append(json.loads(rec.Result())['text'])
+                    if getattr(self,'single',False) and any(parts):break
             parts.append(json.loads(rec.FinalResult())['text'])
             text=' '.join(parts).strip()
             if text:self.result.emit(text)
@@ -48,22 +50,28 @@ class Research(QThread):
         try:
             from companiona import research_online
             pages,errors=research_online(self.topic)
-            self.body='\n\n'.join(str(p['title'])+'\n'+str(p['url'])+'\n'+str(p['extract'])[:1200] for p in pages[:6])
+            self.body=conocimiento.contrast(pages,self.topic)
             if not self.body:self.problem='Sin resultados accesibles. Reanuda para reintentar.'
         except Exception as exc:self.problem=str(exc)[:180]
 
 class Tools:
     def initialize(self,base):
         self.home=base
+        self.handsfree=False
+        self.voice_name='es'
+        self.volume=90
+        self.voice_active=False
         self.job=self.dictation=None
         self.speech=QProcess(self)
-        self.speech.errorOccurred.connect(lambda _:self.warn('No se pudo reproducir la voz.'))
+        self.speech.finished.connect(self.voice_done)
+        self.speech.errorOccurred.connect(lambda _:self.voice_problem('No se pudo reproducir la voz.'))
         self.sql("update cola set estado='pendiente' where estado='activa'")
         self.tray=QSystemTrayIcon(self.windowIcon(),self)
         if self.tray.isSystemTrayAvailable():self.tray.show()
         self.timer=QTimer(self)
         self.timer.timeout.connect(self.tick)
         self.timer.start(15000)
+        self.last_day=None
         self.idle=QTimer(self)
         self.idle.setSingleShot(True)
         self.idle.timeout.connect(self.lock_session)
@@ -90,6 +98,7 @@ class Tools:
 
     def lock_session(self):
         if not self.store.vault:return
+        self.handsfree=False
         self.speech.kill()
         self.timer.stop()
         self.tray.hide()
@@ -107,13 +116,28 @@ class Tools:
         counts=self.sql("select section,count(*) from notes where section in ('Memoria','Biblioteca','Investigación') group by section").fetchall()
         recent=self.sql("select body from notes where section in ('Memoria','Investigación') and day=? order by id desc limit 6",date.today().isoformat())
         lines=[platform.machine()+f' · {psutil.cpu_count()} hilos de CPU',f'RAM disponible {ram.available/2**30:.1f} GiB de {ram.total/2**30:.1f} GiB',f'Libre en la unidad {disk.free/2**30:.1f} GiB']
+        chosen,threads=recursos.choose(self.home)
+        lines.append(f'Selección para carga nueva: {chosen.name} · {threads} hilos')
         if battery:lines.append(f'Batería {battery.percent:.0f} %')
         lines.extend(f'{name} · {count}' for name,count in counts)
         lines.append('Incorporaciones de hoy')
         lines.extend(s[:90] for s, in recent)
         QMessageBox.information(self,'Aprendizaje y recursos','\n'.join(lines))
 
+    def learning(self):
+        d=QDialog(self)
+        d.setWindowTitle('Consolidación local')
+        d.resize(710,520)
+        panel=QVBoxLayout(d)
+        text=QTextBrowser()
+        text.setPlainText(conocimiento.report(self.store))
+        panel.addWidget(text)
+        d.exec()
+
     def tick(self):
+        if self.last_day!=date.today():
+            conocimiento.consolidate(self.store)
+            self.last_day=date.today()
         for title in gestion.reminders(self.store,datetime.now()):
             if self.tray.isVisible() and self.tray.supportsMessages():
                 self.tray.showMessage('Recordatorio',title)
@@ -138,11 +162,12 @@ class Tools:
             self.sql("update cola set estado='error',error=? where id=?",job.problem,job.key)
             self.warn(job.problem)
             return
+        state,stamp=conocimiento.next_run(self.store,job.key,datetime.now())
         body=job.topic+'\n'+job.body
         with self.store.db as db:
             db.execute("""insert into notes(section,body,day) select 'Investigación',?,?
              where not exists(select 1 from notes where section='Investigación' and body=?)""",(body,date.today().isoformat(),body))
-            db.execute("update cola set estado='lista' where id=?",(job.key,))
+            db.execute("update cola set estado=?,fecha=?,error='' where id=?",(state,stamp,job.key))
         if self.store.vault:self.store.vault.save()
         self.warn('Investigación guardada en la biblioteca de fuentes.')
 
@@ -169,8 +194,12 @@ class Tools:
         if not ok:return
         try:when=datetime.strptime(stamp,'%Y-%m-%d %H:%M')
         except ValueError:return self.warn('Fecha no válida.')
-        if self.confirm('¿Autorizar esta consulta a buscadores externos y guardar sus extractos para recuperación local? La autorización persiste al reiniciar.\n'+topic):
-            self.sql("insert into cola(tema,estado,fecha) values(?,'pendiente',?)",topic,when.isoformat())
+        days,ok=QInputDialog.getInt(self,'Periodicidad','Repetir cada cuántos días (0 = una sola consulta)',0,0,365)
+        if not ok:return
+        scope=f'cada {days} días hasta cancelar' if days else 'una sola vez'
+        if self.confirm(f'¿Enviar esta consulta a buscadores externos {scope} y guardar los extractos? La autorización persiste al reiniciar.\n'+topic):
+            key=self.sql("insert into cola(tema,estado,fecha) values(?,'pendiente',?)",topic,when.isoformat()).lastrowid
+            if days:self.sql('insert into agenda_web values(?,?)',key,days)
             self.tick()
 
     def command(self,question):
@@ -261,29 +290,108 @@ class Tools:
         rows=self.sql('select materia,sum(aciertos),sum(intentos),min(vence) from fichas group by materia')
         QMessageBox.information(self,'Progreso','\n'.join(f'{s} · {a}/{n} aciertos · siguiente {d}' for s,a,n,d in rows) or 'Crea fichas para empezar.')
 
+    def voice_options(self):
+        menu=QMenu(self)
+        if hasattr(self,'mic'):
+            menu.addAction('Finalizar conversación' if self.handsfree else 'Conversar por voz',self.toggle_voice)
+        menu.addAction('Volumen de lectura',self.set_volume)
+        for label,voice in [('Castellano','es'),('Español latinoamericano','es-419'),('Inglés','en'),('Francés','fr')]:
+            action=menu.addAction(label)
+            action.setCheckable(True)
+            action.setChecked(voice==self.voice_name)
+            action.triggered.connect(lambda checked=False,v=voice:setattr(self,'voice_name',v))
+        menu.exec(self.cursor().pos())
+
+    def set_volume(self):
+        value,ok=QInputDialog.getInt(self,'Volumen','Nivel de lectura',self.volume,0,180)
+        if ok:self.volume=value
+
+    def stop_voice(self):
+        self.handsfree=False
+        self.voice_active=False
+        self.online.setEnabled(not self.worker)
+        self.status.setText('●  Consulta web' if self.web else '●  Local')
+        if self.dictation:self.dictation.requestInterruption()
+        if self.speech.state()!=QProcess.NotRunning:self.speech.kill()
+
+    def toggle_voice(self):
+        if self.handsfree:return self.stop_voice()
+        if self.worker or self.dictation or self.file or self.web or self.editor.toPlainText().strip():
+            return self.warn('Para iniciar la conversación, termina el mensaje y desactiva la web.')
+        if self.speech.state()!=QProcess.NotRunning:return
+        if not self.confirm('¿Autorizar hasta cinco turnos de micrófono en español? Cada frase se enviará al modelo local y la respuesta se leerá en voz alta. Pulsa el micrófono para parar.'):return
+        self.handsfree=True
+        self.remaining=5
+        self.online.setEnabled(False)
+        self.capture()
+
     def listen(self):
+        if self.handsfree:return self.stop_voice()
         if self.dictation:
             self.dictation.requestInterruption()
             return
-        if not self.confirm('¿Usar el micrófono hasta 30 segundos? Pulsa otra vez para terminar. Transcripción local.'):return
+        if self.worker:return
+        if self.confirm('¿Usar el micrófono hasta 30 segundos? Pulsa otra vez para terminar. Transcripción local.'):
+            self.capture()
+
+    def capture(self):
+        self.status.setText('●  Micrófono')
         self.dictation=Dictado(self.home/'modelos')
-        self.dictation.result.connect(self.editor.insertPlainText)
-        self.dictation.error.connect(self.warn)
+        self.dictation.single=self.handsfree
+        self.dictation.result.connect(self.transcribed)
+        self.dictation.error.connect(self.voice_problem)
         self.dictation.finished.connect(self.end_audio)
         self.mic.setIcon(self.send.icon())
         self.dictation.start()
+
+    def transcribed(self,text):
+        if self.dictation.single and not self.handsfree:return
+        if self.handsfree:
+            if text.casefold() in ('parar','terminar','detener','cancelar') or self.file or self.web or self.editor.toPlainText().strip():
+                self.stop_voice()
+                return
+            self.remaining-=1
+            self.status.setText('●  Voz local')
+            self.editor.setPlainText(text)
+            self.submit()
+        else:self.editor.insertPlainText(text)
+
+    def voice_problem(self,text):
+        self.stop_voice()
+        self.warn(text)
 
     def end_audio(self):
         self.dictation.deleteLater()
         self.dictation=None
         self.mic.setIcon(self.original_mic)
+        if not self.handsfree:self.status.setText('●  Consulta web' if self.web else '●  Local')
+
+    def voice_answer(self,worker):
+        if not self.handsfree:return
+        if worker.isInterruptionRequested() or self.failed or not self.answer:return self.stop_voice()
+        self.online.setEnabled(False)
+        self.status.setText('●  Voz local')
+        self.voice_active=True
+        self.read_aloud(self.answer)
+
+    def voice_done(self,code,how):
+        if not self.handsfree or not self.voice_active:return
+        self.voice_active=False
+        if code!=0 or self.remaining<=0:return self.stop_voice()
+        QTimer.singleShot(450,self.next_voice)
+
+    def next_voice(self):
+        if self.handsfree and not self.dictation and not self.worker:self.capture()
+
+    def read_aloud(self,answer):
+        self.speech.start('espeak-ng',['-v',self.voice_name,'-a',str(self.volume),'-s','155','--stdin'])
+        self.speech.write(answer.encode())
+        self.speech.closeWriteChannel()
 
     def speak(self):
+        if self.handsfree:return self.stop_voice()
         if self.speech.state()!=QProcess.NotRunning:
             self.speech.kill()
             return
         answer=next((x for role,x in reversed(self.rows()) if role=='assistant'),'')
-        if answer:
-            self.speech.start('espeak-ng',['-v','es','-s','155','--stdin'])
-            self.speech.write(answer.encode())
-            self.speech.closeWriteChannel()
+        if answer:self.read_aloud(answer)
