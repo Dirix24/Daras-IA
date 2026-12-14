@@ -67,3 +67,38 @@ class Vault:
         if os.name=='nt':db.close()
         vault.save()
         return vault
+
+def importar(origen,destino,password=None):
+    """Importa solo en una instalación vacía. Conserva intacto el original."""
+    from contextlib import closing
+    origen,destino=Path(origen),Path(destino)
+    if destino.exists() or destino.is_symlink():
+        raise FileExistsError('Ya existe una base local. Usa una carpeta nueva.')
+    if not origen.is_file() or origen.is_symlink():
+        raise ValueError('Selecciona el archivo original.')
+    cifrada=encrypted(origen)
+    if cifrada:
+        if not password:raise ValueError('Se necesita contraseña.')
+        vault=Vault(origen,password)
+        db=vault.db
+    else:
+        db=sqlite3.connect(origen.resolve().as_uri()+'?mode=ro',uri=True)
+    with closing(db):
+        db.execute('pragma trusted_schema=off')
+        if db.execute('pragma quick_check').fetchone()!=('ok',):
+            raise ValueError('Base dañada.')
+        tables=dict(db.execute("select name,type from sqlite_master where type='table'"))
+        if not {'chats','turns','notes','prefs'}<=tables.keys():
+            raise ValueError('No se reconoce la base de escritorio.')
+        if cifrada:
+            payload=MAGIC+vault.salt+vault.cipher.encrypt(db.serialize())
+        else:
+            with closing(sqlite3.connect(':memory:')) as copia:
+                db.backup(copia)
+                payload=copia.serialize()
+    # La reserva exclusiva evita reemplazar una base que apareció durante la lectura.
+    with destino.open('xb'):pass
+    try:write(destino,payload)
+    except Exception:
+        if destino.stat().st_size==0:destino.unlink()
+        raise

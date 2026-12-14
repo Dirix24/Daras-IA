@@ -26,7 +26,10 @@ def preference(text):
 
 def consolidate(store,today=None,force=False):
     day=(today or date.today()).isoformat()
-    if not force and store.run('select 1 from diario where dia=?',day).fetchone():return False
+    if not force and store.run('select 1 from diario where dia=?',day).fetchone():
+        if not store.run('''select 1 from notes n left join indice i on i.nota=n.id
+            where i.nota is null and n.section in ('Memoria','Biblioteca','Investigación') limit 1''').fetchone():
+            return False
     rows=list(store.run("""select n.id,n.body,n.section from notes n left join indice i on i.nota=n.id
         where i.nota is null and n.section in ('Memoria','Biblioteca','Investigación')"""))
     with store.transaction() as db:
@@ -86,9 +89,18 @@ def contrast(pages,query):
         tally=Counter(term for words in groups.values() for term in sorted(words) if len(term)>=5)
         shared=[w for w,n in tally.most_common() if n>=2][:7]
         top.append('Términos comunes: '+(', '.join(shared) if shared else 'sin coincidencias destacables.'))
+        medidas={}
         for i,(host,_,_,text) in enumerate(selected,1):
+            for num,unidad in re.findall(r'(?<![\w.,-])(\d+(?:[.,]\d+)?)\s*(%|km|kg|millones)(?!\w)',text,re.I):
+                medidas.setdefault(unidad.casefold(),{}).setdefault(host,set()).add(num.replace(',','.'))
             values=re.findall(r'(?<!\w)\d+(?:[.,]\d+)?(?:\s*%|\s*km|\s*kg|\s*millones)?(?!\w)',text)
             if values:top.append(f'[{i}] Cifras para comparar: '+', '.join(dict.fromkeys(values[:6])))
+        for unidad,datos in medidas.items():
+            if len(datos)<2:continue
+            comunes=set.intersection(*datos.values())
+            detalle=' · '.join(host+' '+', '.join(sorted(nums)[:5]) for host,nums in datos.items())
+            top.append(('Valores compartidos en ' if comunes else 'Valores distintos en ')+unidad+' · '+detalle+
+                       '. Comprueba fecha, magnitud y población antes de comparar.')
         top.append('Los dominios pueden compartir origen. Coincidir en palabras o cifras no verifica una afirmación.')
     return '\n\n'.join(top+lines)
 

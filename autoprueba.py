@@ -53,6 +53,9 @@ def check(module,base):
         loop.exec()
         verify('Inferencia con biblioteca',not win.worker and not win.failed and 'LUNA' in win.answer.upper())
         verify('E5',continuidad.encoder.cache_info().currsize==1)
+        choice='Contesta únicamente A o B.\n¿Cuál es un color?\nA) azul\nB) lunes'
+        output=''.join(module.generate(dict(messages=[('user',choice)],orden=choice)))
+        verify('Formato restringido',output in ('A','B'))
         win.close()
         db=module.Store(folder/'prueba.db')
         verify('Continuidad',db.run('select count(*) from turns').fetchone()==(2,))

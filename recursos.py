@@ -19,3 +19,35 @@ def choose(folder,available=None,low_power=None):
                 if f.read(4)==b'GGUF':candidates.append(path)
     physical=psutil.cpu_count(logical=False) or os.cpu_count() or 2
     return max(candidates,key=lambda p:p.stat().st_size if p.exists() else 0),1 if low_power else min(4,max(1,physical-1 if physical>2 else physical))
+
+def huella(path):
+    import hashlib
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream,'sha256').hexdigest()
+
+def cargar(folder,config,constructor):
+    """Prueba los modelos compatibles de mayor a menor, sin cambiar pesos."""
+    import json
+    selected,threads=choose(folder)
+    base=folder/'qwen.gguf'
+    opts=dict(n_ctx=4096,n_threads=threads,verbose=False,chat_format='chatml')
+    if config:
+        info=json.loads(config)
+        adapter=folder/'modelos'/'lora'/info['archivo']
+        if (adapter.name!=info['archivo'] or adapter.suffix!='.gguf' or adapter.is_symlink()
+                or adapter.parent.is_symlink() or huella(adapter)!=info['sha256']
+                or huella(base)!=info['base']):
+            raise ValueError('El adaptador o su base han cambiado. Desactiva LoRA en Configuración.')
+        return constructor(model_path=str(base),lora_path=str(adapter),**opts)
+    if selected!=base:
+        try:return constructor(model_path=str(selected),**opts)
+        except Exception:pass
+    return constructor(model_path=str(base),**opts)
+
+def autorizar(folder,path):
+    import json
+    if path.parent!=folder/'modelos'/'lora' or path.suffix!='.gguf' or path.is_symlink() or path.parent.is_symlink():
+        raise ValueError('Selecciona un GGUF local dentro de modelos/lora.')
+    with path.open('rb') as stream:
+        if stream.read(4)!=b'GGUF':raise ValueError('Cabecera GGUF no válida.')
+    return json.dumps(dict(archivo=path.name,sha256=huella(path),base=huella(folder/'qwen.gguf')))
