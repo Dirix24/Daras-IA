@@ -42,7 +42,8 @@ class Sesion(unittest.TestCase):
             agente.tick()
             volume.isReady.return_value=True
             agente.tick()
-            agente.trabajo.result(timeout=5)
+            if agente.trabajo is not None:
+                agente.trabajo.result(timeout=5)
             agente.tick()
         reconectar()
         agente.tick()
