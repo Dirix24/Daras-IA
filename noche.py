@@ -619,7 +619,14 @@ class Window(Tools,QWidget):
                 if not ok:return
                 second,ok=QInputDialog.getText(self,'Cifrado','Repite la contraseña',QLineEdit.Password)
                 if not ok or first!=second:return self.warn('Contraseñas distintas. No se modificó la base.')
-                v=boveda.Vault.migrate(self.store.path,self.store.db,first)
+                try:
+                    v=boveda.Vault.migrate(self.store.path,self.store.db,first)
+                except Exception:
+                    if os.name=='nt':
+                        self.store.db.close()
+                        self.store.db=sqlite3.connect(self.store.path)
+                        self.store.db.executescript('pragma foreign_keys=on; pragma secure_delete=on;')
+                    raise
                 self.store.db.close()
                 self.store.vault=v
                 self.store.db=v.db

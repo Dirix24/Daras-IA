@@ -54,5 +54,6 @@ class Vault:
         vault.db.execute('pragma foreign_keys=on')
         vault.db.execute('pragma secure_delete=on')
         vault.db.execute('pragma temp_store=memory')
+        if os.name=='nt':db.close()
         vault.save()
         return vault
