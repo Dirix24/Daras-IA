@@ -19,3 +19,7 @@ __pycache__/
 /modelos/
 *.vault
 *.part
+/entrenamiento/*.jsonl
+/entrenamiento/cache/
+/entrenamiento/*/
+!/entrenamiento/README.md
