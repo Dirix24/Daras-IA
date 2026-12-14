@@ -1,47 +1,33 @@
-# DARAS AI · Informe de Linux Aula
+# Informe de entrega · Linux Core
 
-14 de diciembre de 2026. Esta edición continúa sobre [main f6ef874](https://github.com/Dirix24/Daras-IA/commit/f6ef87461a3a8dc25ec34cd0ed100abff5fab789) y conserva la arquitectura de escritorio Qt 6 y el motor Qwen. No se ha certificado como distribución estable.
+14 de diciembre de 2026 · [Código probado](https://github.com/Dirix24/Daras-IA/commit/2c8b270d666089a06582bcc6f0057ca1553b58d8) · [Pruebas de distribución](https://github.com/Dirix24/Daras-IA/actions/runs/49379034812)
 
-## Entrega
+## Entrega preliminar
 
-El paquete local DARAS-Linux-Aula.zip contiene el ejecutable, el runtime, la interfaz, Qwen2.5 1.5B Q4_K_M, E5 multilingüe cuantizado, el tokenizador, Vosk español pequeño, licencias y manual. Tamaño de 1.434.424.282 bytes. SHA-256:
+[Descargar Linux x86-64](https://github.com/Dirix24/Daras-IA/releases/download/linux-core-preview.1/DARAS-Linux-Portable.zip) · [SHA-256 de GitHub](https://github.com/Dirix24/Daras-IA/releases/download/linux-core-preview.1/SHA256SUMS.txt) · [Guía de migración](PORTABLE.md)
 
-```
-a5323d75d830f4fa3a52975c1b34ff9ebb13548cedb5c66f3ba27c3c21965d44
-```
+Extrae la carpeta completa en una ubicación con escritura y ejecución. Abre Daras con doble clic. Qwen, E5, OCR español y Vosk se incluyen en el paquete. No se requiere un navegador, servidor web o instalación de Python. La aplicación guarda la base al lado del ejecutable. El cifrado se activa en Configuración. Conserva una copia de tu base antes de actualizar.
 
-[Guía de uso](docs/USO.md) · [Estado por componente](IMPLEMENTATION_STATUS.md) · [Captura del aula](docs/aula.png) · [Pruebas de GitHub](https://github.com/Dirix24/Daras-IA/actions) · [Página de versiones](https://github.com/Dirix24/Daras-IA/releases)
+- GitHub Actions en Ubuntu 24.04 generó un ZIP de 1.483.500.400 bytes. Tras publicarlo, el flujo descargó el ZIP y verificó su SHA-256, `37195638daa40ca0813741869ea24aa2a3c8f0bb5b3c77ea74e29e918c3e110d`. Se comprobó el ejecutable extraído en una ruta distinta de la compilación, incluidos los pesos y una inferencia real. La verificación de la descarga compara el SHA-256 con el ZIP probado.
+- La compilación local para el ASUS X550LC ocupa 1.466.688.733 bytes comprimida y unos 1,74 GB extraída. Su SHA-256 es `947be9d4b11371e564735bbc8862e97248f924add1280b0b9b7439e4b2f888a7`. Usa el fichero de verificación del mismo canal que la descarga. Las dos compilaciones son independientes.
+- La apertura con doble clic se verificó en Thunar con una copia local aislada. El paquete de GitHub se ensayó en modo gráfico sin pantalla. Queda pendiente comprobar ese binario concreto en MX Linux y en un USB físico.
 
-No se ha publicado una descarga estable en GitHub Releases. El paquete local es una entrega de desarrollo para Linux x86-64. Los archivos de código fuente y los artefactos de CI sin modelos no son la distribución completa. Los controles de voz dependen de arecord y espeak-ng del sistema.
+## Resultados y problemas detectados
 
-## Pruebas y alcance
+Se conservaron el motor conversacional y el aula adaptativa. Se añadieron búsqueda incremental, resúmenes persistentes, permisos entre chats, panel diario, exportación de documentos, lectura de escaneos y análisis estático de código. [Estado por función](IMPLEMENTATION_STATUS.md) · [Cambios](CHANGELOG.md)
 
-- **Escritorio Linux.** En el ASUS X550LC se verificó la ventana nativa, el cálculo de 27 por 2 en el binario y la apertura y cierre de la práctica adaptativa. La edición previa también había superado la ejecución por doble clic en Thunar. Se extrajo el nuevo ZIP en otra ruta con espacios, se comprobó el bit de ejecución y se validaron las huellas de Qwen, E5 y el tokenizador. Una prueba de arranque sin pantalla creó la base allí y finalizó por tiempo de prueba a los cinco segundos. No se ha validado una unidad USB física.
-- **36 pruebas locales.** Incluyen los casos de etapas previas, el flujo Qt del aula, niveles, calendario, aritmética exacta, fracciones, consolidación, borrado del índice, contraste y reglas para elegir el modelo. Los ensayos de RAM y batería usan umbrales y archivos sintéticos. No se ha cargado otro modelo grande.
-- **Aula.** Sesiones de 3 a 30 preguntas en cinco materias con cuatro niveles. La prueba interactiva de cuatro ejercicios terminó con tres respuestas correctas y una incorrecta. Se verificaron 400 instancias de ejercicios mediante comprobaciones de consistencia. No equivalen a 400 consultas independientes al modelo ni acreditan la idoneidad pedagógica del contenido.
-- **Evaluación neuronal.** Se mantienen los [200 casos numéricos](evaluacion/resultados.jsonl) de Qwen con 194 coincidencias en 184,705 segundos. El pico de memoria del proceso de evaluación fue de 2.192.548 KiB. La herramienta posterior de cálculo exacto acertó las 200 expresiones de esa misma batería. Es una nueva ejecución de las mismas preguntas. No implica mejora de los pesos.
-- **35 casos nuevos.** [Resultados](evaluacion/general.jsonl) y [metodología](evaluacion/README.md). Coincidieron con el patrón 26 respuestas. Conversación 5/5, español 4/5, programación 3/5, razonamiento 4/5, estudios 3/5, memoria inmediata 4/5 y organización 3/5. Cada patrón aporta una comprobación estrecha de texto. En la fase anterior se recuperó un dato inicial de una conversación sintética de 25.685 tokens y otro de un mensaje individual de más de 40.000 caracteres.
-- **Aprendizaje.** La consolidación al inicio del día de uso agrupa duplicados, extrae pasajes y detecta posibles conflictos entre preferencias de formato sencillo. Se comprobó el cambio de día con fechas controladas. El índice deriva de notas autorizadas, se invalida al editarlas y se elimina junto a ellas. Los informes pueden guardar recuentos históricos. No se han entrenado pesos.
-- **Investigación.** Una búsqueda real sobre el sistema solar reunió seis extractos de tres dominios y programó la siguiente ejecución en siete días en una base de ensayo. Se recuperaron pasajes locales y se comprobó el informe. La cola también se probó con la red bloqueada, pausa, reinicio, reanudación, error y retirada del trabajo. Los ejemplos de URL inaceptable son datos de prueba. Las comparaciones destacan cifras y términos comunes, sin decidir la veracidad ni la independencia editorial.
-- **Seguridad.** La batería incluye migración cifrada, contraseña incorrecta, recuperación explícita, rechazo de respaldo truncado, eliminación y reapertura. El cifrado es opcional, con scrypt y Fernet. No garantiza borrado físico en flash. No se ha ensayado una desconexión durante una escritura ni un uso prolongado de la base cifrada.
-- **Voz y entrenamiento.** Vosk reconoció una frase española sintetizada con eSpeak NG. No se certifican micrófono real, conversación completa ni salida física. La preparación de datos de [LoRA experimental](entrenamiento/README.md) pasó pruebas de selección, filtrado y separación. El perfil requiere una GPU CUDA BF16 con 8 GiB de VRAM libre y pesos originales Transformers. No se dispone de esa configuración validada en este equipo. No se ejecutó entrenamiento, comparación de adaptadores ni activación en GGUF.
+- 45 pruebas locales y 12 comprobaciones internas del ejecutable. El ensayo de 5.000 mensajes validó recuperación, cifrado, eliminación y reapertura. Un fallo de escritura podía dejar cambios en memoria. Ahora se recupera el último estado guardado y se comprueba mediante un fallo simulado.
+- La herramienta de cálculo resolvió las 200 entradas aritméticas previas. En las 196 preguntas nuevas el modelo incumplió con frecuencia el formato de respuesta. Una respuesta fue exacta y 146 comenzaron por la opción correcta. El OCR acertó los 14 casos impresos sintéticos. [Evaluaciones](BENCHMARKS.md) · [Pruebas](TEST_REPORT.md)
+- La consolidación organiza información autorizada. El contraste compara extractos y cifras. No acredita la veracidad de las fuentes. El asistente no modifica sus pesos. Faltan una estación CUDA BF16 y pesos de entrenamiento para validar LoRA. El audio físico requiere pruebas con micrófono, altavoces y utilidades del sistema.
 
 ## Plataformas y bloqueos
 
-| Sistema | Evidencia |
-| --- | --- |
-| Linux x86-64 | Edición Aula ejecutada localmente. Pendientes USB externo, audio físico y otros equipos. |
-| Linux ARM64 | Pruebas y compilación de la fase anterior en Actions. Sin ejecución en dispositivo físico. |
-| Windows x64 | Pruebas y compilación tras corregir el reemplazo de SQLite abierta. Sin validar en un escritorio físico ni firmar. |
-| Windows ARM64 | Compilación y pruebas de la fase anterior tras activar GGML_NATIVE en MSVC. Sin validar físicamente. |
-| macOS Intel y Apple Silicon | Compilación y pruebas de la fase anterior. Sin notarización ni validación física. |
+Solo se distribuye esta edición para Linux x86-64. Las compilaciones previas de Linux ARM64, Windows x64 y ARM64, macOS Intel y Apple Silicon no verifican esta versión. Faltan pruebas físicas, firmas y distribución universal. Auto Connect carece de agentes verificados. No se creó una imagen de arranque. Faltan live-build, QEMU y ensayos de BIOS y UEFI. [Matriz de compatibilidad](COMPATIBILITY.md) · [Pendientes](ROADMAP.md)
 
-[Resultados de la matriz anterior](https://github.com/Dirix24/Daras-IA/actions/runs/49362893496) · [Reintento de Windows ARM64](https://github.com/Dirix24/Daras-IA/actions/runs/49362975391)
+## Almacenamiento y limpieza manual
 
-No se instaló Auto Connect ni se generó una ISO. Quedan pendientes el agente autorizado, revocación y validación de dispositivos, la integración del sistema operativo y los ensayos BIOS y UEFI. El equipo expone /dev/kvm, pero no se encontraron live-build ni qemu-system-x86_64 instalados. No se formateó ni modificó ningún disco. También faltan la distribución universal, las pruebas físicas de las demás plataformas y la validación completa de los controles de voz. No se declara cumplida la especificación maestra.
+En el equipo de desarrollo, las entregas acumuladas ocupan unos 10,66 GB en outputs. La carpeta temporal work/DARAS-DESARROLLO representa otros 10,86 GB potencialmente recuperables, contando una sola vez los archivos compartidos mediante enlaces físicos. Son medidas aproximadas que pueden cambiar al ejecutar la aplicación.
 
-## Archivos y conservación
+Fuera de la carpeta temporal se conservan las entregas locales, incluidos ejecutables, archivos ZIP, informes, capturas y resultados bajo outputs. También existen el repositorio y los artefactos remotos en GitHub. El escritorio y el sistema pueden registrar archivos recientes, cachés y temporales. No se ha realizado una auditoría global del equipo.
 
-Desarrollo en work/DARAS-DESARROLLO. El código mantiene la historia de Git. Los modelos y archivos privados quedan fuera de Git. En outputs se añadieron Daras-Aula, DARAS-Linux-Aula.zip, SHA256-Aula.txt, Aula.png, Guia-Aula.md y Evaluacion-general.jsonl. Se actualizaron IMPLEMENTATION_STATUS.md y FINAL_REPORT.md. Se conservaron las entregas previas. No se instalaron dependencias globales de desarrollo. Los registros de escritorio que gestione el sistema no se han inventariado.
-
-Medición aproximada de 14,7 GiB contando los enlaces físicos solo una vez, con 8,2 GiB de entregas y otros 6,5 GiB exclusivos de la carpeta de desarrollo. Los enlaces físicos en un mismo disco no protegen ante averías. Copia el paquete y tus bases a otro dispositivo y comprueba la huella antes de limpiar. Cierra la aplicación antes de expulsar el dispositivo. Si decides prescindir de los entornos y registros de prueba, la carpeta de trabajo que debes seleccionar es únicamente work/DARAS-DESARROLLO. No se ha borrado automáticamente. Los pesos y el ZIP completo de esta etapa no están respaldados por el repositorio de código.
+Cierra la aplicación. Conserva la carpeta portable completa, los documentos originales, la base y una copia protegida en otro dispositivo. Verifica una restauración en una carpeta nueva. Comprueba que no tengas cambios locales o perfiles que quieras conservar antes de retirar manualmente la carpeta temporal. Los enlaces físicos en un mismo disco no protegen de la pérdida de ese disco. No se han eliminado archivos personales.

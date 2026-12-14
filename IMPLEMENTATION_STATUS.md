@@ -1,23 +1,29 @@
 # Estado de implementación
 
-Actualizado el 14 de diciembre de 2026. Edición Linux Aula sobre main en f6ef874. La edición de escritorio sigue en desarrollo.
+Actualizado el 14 de diciembre de 2026. Edición Linux Core sobre main en 2c8b270. La edición de escritorio sigue en desarrollo.
 
 | Área | Comprobado | Trabajo pendiente |
 | --- | --- | --- |
-| Escritorio | Ventana Qt en Linux con inferencia real y biblioteca local. 36 pruebas locales. | Validación de accesibilidad y flujos completos en otros sistemas. |
+| Escritorio | Ventana Qt en Linux con inferencia real y biblioteca local. 45 pruebas locales. Doble clic en Thunar verificado en una carpeta aislada. | Validación de accesibilidad y flujos completos en otros sistemas. |
 | Estudios | Fichas, cinco materias de práctica guiada, cuatro niveles, correcciones explicadas, progresión, repaso y agenda adaptativa. | Evaluación libre razonada en asignaturas arbitrarias y seguimiento longitudinal del método. |
 | Organización | Comandos en español, fechas, prioridad, repetición diaria o semanal, vista por rango e ICS básico. | Notificaciones físicas en cada sistema, edición avanzada de proyectos, mes natural y recurrencias ICS completas. |
 | Investigación | Una consulta real programada encontró seis extractos de tres dominios y programó la siguiente ejecución semanal. Pausa y cancelación locales descartan resultados. | Contraste de afirmaciones en páginas completas, control de caducidad, cuotas globales y más pruebas con fuentes hostiles. |
-| Conversaciones | 161 turnos sintéticos, 25.685 tokens, recuperación correcta del primer código. Mensaje de más de 40.000 caracteres respondido. Paginación de 40 turnos. | Medición en historiales de años, resúmenes persistentes y búsqueda vectorial exhaustiva. |
+| Conversaciones | 161 turnos sintéticos, 25.685 tokens, recuperación correcta del primer código. Mensaje de más de 40.000 caracteres respondido. Paginación de 40 turnos. FTS5 y 167 resúmenes persistentes en el ensayo de 5.000 mensajes. | Medición en historiales de años y búsqueda vectorial exhaustiva. |
 | Aprendizaje | Memoria explícita y recuperación de documentos, E5 multilingüe y panel de incorporaciones. | Contradicciones de significado complejo, actualización basada en caducidad y validación prolongada. La consolidación diaria disponible se limita a registros autorizados, extractos y claves simples. |
 | Entrenamiento | Se validó el filtro de autorización, duplicados y separación de datos en entrenamiento/adaptar.py. | No se ejecutó el entrenamiento ni la integración con GGUF. Requiere pesos Transformers separados y una estación CUDA BF16. |
 | Voz | eSpeak NG produjo un WAV y Vosk reconoció el texto sintético en español. | El modo de cinco turnos, voces y volumen están integrados. Faltan entrada y salida físicas y pruebas conversacionales prolongadas. En Linux se requieren arecord y espeak-ng. |
 | Privacidad | Migración SQLite, rechazo de contraseña errónea y de copia dañada, recuperación de respaldo, eliminación y apertura posterior. | Prueba prolongada de inactividad, cortes de corriente y bases grandes. El almacenamiento inicial está sin cifrar. |
-| Plataformas | Linux x86-64 probado en escritorio. Las seis arquitecturas de la fase anterior terminaron de compilar en CI. Esta ampliación se ha empaquetado para Linux x86-64. | Dispositivos físicos, validación de la edición Aula fuera de Linux x86-64, firma y notarización. |
+| Plataformas | Linux x86-64 probado en escritorio. Las seis arquitecturas de la fase anterior terminaron de compilar en CI. Esta ampliación se ha empaquetado para Linux x86-64. | Dispositivos físicos, validación de la edición Core fuera de Linux x86-64, firma y notarización. |
 | Auto Connect | Sin agentes instalados. | Registro de dispositivos, verificación de integridad, revocación y pruebas de montaje real. |
 | Booteable | Sin cambios en discos físicos. | No hay imagen validada. Faltan herramientas live-build y QEMU en el entorno de trabajo y ensayos BIOS y UEFI. |
 | Modelos | Qwen2.5 1.5B Q4_K_M. 194/200 coincidencias aritméticas y 26/35 generales con Qwen. La herramienta numérica resolvió después las 200 operaciones. Perfiles de ahorro y selección local GGUF por recursos. Panel CPU, memoria, batería y disco. | Comparación con pesos mayores reales y detección fiable de VRAM. |
-| Distribución | ZIP local de desarrollo Linux con pesos, tokenizador y modelo de voz. | Paquete universal sin duplicación, USB real y Releases estables. |
+| Distribución | [Preliminar Linux x86-64](https://github.com/Dirix24/Daras-IA/releases/tag/linux-core-preview.1) con pesos, tokenizador, OCR y modelo de voz. | Paquete universal sin duplicación, USB real y Releases estables. |
+
+## Cambios de Linux Core
+
+El panel diario permite gestionar objetivos, listas y hábitos. El análisis de código es estático. La lectura de documentos incluye EPUB, imágenes y PDF escaneado. El OCR acertó los 14 ejemplos sintéticos. Falta comprensión visual neuronal. Se comprobaron seis formatos de salida y la recuperación tras un fallo de escritura simulado. [Evidencia](TEST_REPORT.md).
+
+De las 196 preguntas nuevas, una cumplió exactamente el formato solicitado y 146 empezaron por la opción correcta. [Resultados y criterios](BENCHMARKS.md).
 
 ## Reproducción
 

@@ -1,0 +1,18 @@
+# Cambios
+
+## Linux Core · preliminar
+
+- Núcleo de almacenamiento v1, búsqueda incremental FTS5, resúmenes extractivos y permisos entre chats.
+- Etiquetas por proyecto, fijación, cambio de título, exportación y borrado múltiple.
+- Panel diario, editor con análisis estático, documentos editables, EPUB y OCR español.
+- Recuperación ante fallo al sustituir la base cifrada y verificación de copias.
+- 210 entradas nuevas de evaluación y ensayo de 5.000 mensajes.
+- Empaquetado de Linux con autoprueba y verificación de pesos.
+
+## Linux Aula
+
+Práctica adaptativa por materia, comparación de extractos, programación de investigaciones, control de voz y calculadora exacta.
+
+## Escritorio inicial
+
+Ventana Qt 6, almacenamiento local, generación progresiva con llama.cpp, E5 y gestión de agenda. La versión histórica continúa documentada en [Legacy](docs/LEGACY.md).
