@@ -38,3 +38,11 @@ Los otros 14 casos probaron OCR con texto sintético impreso, siete PNG y siete 
 - El historial sintético de 25.685 tokens recuperó una clave ubicada al principio. Esto no implica que todos los datos de un historial extenso sean recuperables.
 
 No hay una comparación justa entre familias de modelos. La selección por memoria disponible no demuestra que otro modelo sea mejor. No se descargaron pesos conversacionales alternativos.
+
+## Repetición con salida restringida
+
+Con el mismo modelo, orden y preguntas, la gramática de llama.cpp limitó la generación a una letra entre A y B. Las 196 respuestas tuvieron el formato solicitado y **156/196** fueron correctas (79,6 %). Duración acumulada de 417,151 segundos y máximo registrado de 2.224.676 KiB mientras se ejecutaban otros trabajos. No corresponde comparar tiempos bajo esas condiciones.
+
+Se trata de una repetición con el vocabulario de salida restringido. No hubo entrenamiento ni preguntas inéditas. La opción esperada intervino solo en la corrección. La prueba llama al motor directamente. En la aplicación se activa solo ante una orden explícita con etiquetas completas, por ejemplo «Contesta únicamente A o B.» y las opciones en líneas separadas. [Registro](evaluacion/restringida.jsonl).
+
+Para reproducir el ensayo ejecuta `python evaluacion/ampliada.py resultados-restringidos.jsonl --restringida`.

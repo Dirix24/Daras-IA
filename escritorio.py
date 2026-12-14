@@ -135,9 +135,10 @@ class Tools:
         d.exec()
 
     def tick(self):
-        if self.last_day!=date.today():
+        if self.last_day!=date.today() or datetime.now().timestamp()>=getattr(self,"revisar",0):
             conocimiento.consolidate(self.store)
             self.last_day=date.today()
+            self.revisar=datetime.now().timestamp()+900
         for title in gestion.reminders(self.store,datetime.now()):
             if self.tray.isVisible() and self.tray.supportsMessages():
                 self.tray.showMessage('Recordatorio',title)
@@ -159,7 +160,9 @@ class Tools:
         row=self.sql('select estado from cola where id=?',job.key).fetchone()
         if row!=('activa',):return
         if job.problem:
-            self.sql("update cola set estado='error',error=? where id=?",job.problem,job.key)
+            state,stamp=conocimiento.next_run(self.store,job.key,datetime.now())
+            self.sql("update cola set estado=?,fecha=?,error=? where id=?",
+                     'error' if state=='lista' else state,stamp,job.problem,job.key)
             self.warn(job.problem)
             return
         state,stamp=conocimiento.next_run(self.store,job.key,datetime.now())
@@ -197,8 +200,9 @@ class Tools:
         if not ok:return
         scope=f'cada {days} días hasta cancelar' if days else 'una sola vez'
         if self.confirm(f'¿Enviar esta consulta a buscadores externos {scope} y guardar los extractos? La autorización persiste al reiniciar.\n'+topic):
-            key=self.sql("insert into cola(tema,estado,fecha) values(?,'pendiente',?)",topic,when.isoformat()).lastrowid
-            if days:self.sql('insert into agenda_web values(?,?)',key,days)
+            with self.store.transaction() as db:
+                key=db.execute("insert into cola(tema,estado,fecha) values(?,'pendiente',?)",(topic,when.isoformat())).lastrowid
+                if days:db.execute('insert into agenda_web values(?,?)',(key,days))
             self.tick()
 
     def command(self,question):

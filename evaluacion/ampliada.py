@@ -14,7 +14,9 @@ def cases():
             options=[correct,other][::1-2*order]
             yield area,question,options,'AB'[order]
 
-def run(path):
+def run(path, restringida=False):
+    sys.path.insert(0,str(ROOT))
+    from instrucciones import parametros
     from llama_cpp import Llama
     pairs=list(cases())
     assert len(pairs)==len(set(q for _,q,_,_ in pairs))==196
@@ -27,10 +29,14 @@ def run(path):
                 messages.extend([dict(role='user',content=fact),dict(role='assistant',content='Entendido.')])
             messages.append(dict(role='user',content=q+'\nA) '+choices[0]+'\nB) '+choices[1]))
             start=time.monotonic()
-            response=llm.create_chat_completion(messages=messages,max_tokens=5,temperature=0)
+            settings=dict(max_tokens=5,temperature=0)
+            if restringida:
+                settings=parametros('Contesta únicamente A o B.\n'+messages[-1]['content'])
+                assert settings
+            response=llm.create_chat_completion(messages=messages,**settings)
             out=response['choices'][0]['message']['content'].strip()
             result=dict(id=i+1,area=area,choices=choices,expected=expected,output=out,ok=out==expected,
                         seconds=round(time.monotonic()-start,3),tokens=response['usage']['completion_tokens'],
                         rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
             print(json.dumps(result,ensure_ascii=False),file=f,flush=True)
-if __name__=='__main__':run(Path(sys.argv[1]))
+if __name__=='__main__':run(Path(sys.argv[1]), '--restringida' in sys.argv)

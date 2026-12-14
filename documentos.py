@@ -58,6 +58,12 @@ def read(path,folder):
             if not value and i<=20:
                 with pdf.PdfDocument(str(path)) as doc:
                     pg=doc[i-1]
+                    txt=pg.get_textpage()
+                    try:value=txt.get_text_range().strip()
+                    finally:txt.close()
+                    if value:
+                        results.append(f'[Página {i}]\n'+value)
+                        continue
                     scale=min(2.5,3000/max(pg.get_size()))
                     value=ocr(pg.render(scale=scale).to_pil(),folder)
                     marker=' · OCR'
@@ -131,6 +137,9 @@ def export(path,text):
         pdf.setPageSize(QPageSize(QPageSize.A4))
         pdf.setResolution(96)
         doc=QTextDocument()
+        if os.name=='nt':
+            from PySide6.QtGui import QFont
+            doc.setDefaultFont(QFont('Arial',11))
         doc.setDocumentMargin(30)
         doc.setPlainText(text)
         doc.print_(pdf)
