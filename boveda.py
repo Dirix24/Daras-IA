@@ -40,8 +40,18 @@ class Vault:
             if self.db.execute('pragma integrity_check').fetchone()!=('ok',):
                 raise ValueError('Archivo dañado')
         self.db.execute('pragma temp_store=memory')
+    def rollback(self):
+        data=self.path.read_bytes()
+        if not data.startswith(MAGIC+self.salt):raise ValueError('La base ha cambiado en otra sesión.')
+        self.db.deserialize(self.cipher.decrypt(data[len(MAGIC)+16:]))
+        self.db.executescript('pragma foreign_keys=on; pragma secure_delete=on; pragma temp_store=memory;')
     def save(self,target=None):
-        write(target or self.path,MAGIC+self.salt+self.cipher.encrypt(self.db.serialize()))
+        payload=MAGIC+self.salt+self.cipher.encrypt(self.db.serialize())
+        if target:
+            if Path(target).resolve()==self.path.resolve():raise ValueError('Elige otro archivo para el respaldo.')
+            self.cipher.decrypt(payload[len(MAGIC)+16:])
+        write(target or self.path,payload)
+        if target and Path(target).read_bytes()!=payload:raise OSError('La copia no superó la verificación.')
     @classmethod
     def migrate(cls,path,db,password):
         if len(password)<10:raise ValueError('Usa al menos diez caracteres.')

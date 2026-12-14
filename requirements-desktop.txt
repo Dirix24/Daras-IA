@@ -10,3 +10,9 @@ psutil>=6
 onnxruntime>=1.20
 tokenizers>=0.21
 vosk==0.3.45; platform_system == "Linux" and platform_machine == "x86_64"
+Pillow>=11
+openpyxl>=3.1
+python-pptx>=1.0
+pypdfium2>=4.30
+defusedxml>=0.7
+tesserocr>=2.8; platform_system == "Linux" and platform_machine == "x86_64"

@@ -1,0 +1,11 @@
+{
+  "turnos": 5000,
+  "bloques": 167,
+  "escritura_s": 0.514,
+  "primera_consulta_s": 0.905,
+  "reapertura_cifrada_s": 0.45,
+  "consulta_repetida_s": 0.0012,
+  "bytes_cifrados": 5685373,
+  "rss_kib": 119988,
+  "registros_tras_borrado": 0
+}

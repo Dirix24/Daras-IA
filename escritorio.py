@@ -164,11 +164,10 @@ class Tools:
             return
         state,stamp=conocimiento.next_run(self.store,job.key,datetime.now())
         body=job.topic+'\n'+job.body
-        with self.store.db as db:
+        with self.store.transaction() as db:
             db.execute("""insert into notes(section,body,day) select 'Investigación',?,?
              where not exists(select 1 from notes where section='Investigación' and body=?)""",(body,date.today().isoformat(),body))
             db.execute("update cola set estado=?,fecha=?,error='' where id=?",(state,stamp,job.key))
-        if self.store.vault:self.store.vault.save()
         self.warn('Investigación guardada en la biblioteca de fuentes.')
 
     def queue(self):

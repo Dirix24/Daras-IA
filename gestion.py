@@ -18,10 +18,9 @@ create table if not exists cola(
 
 def create(store,section,title,when,priority='normal',repeat=0,uid=None):
     if not title.strip():raise ValueError('Falta el nombre')
-    with store.db as db:
+    with store.transaction() as db:
         k=db.execute('insert into notes(section,body,day) values(?,?,?)',(section,title,when.date().isoformat())).lastrowid
         db.execute('insert into citas values(?,?,?,?,0,?)',(k,when.isoformat(timespec='minutes'),priority,repeat,uid or str(uuid4())))
-    if store.vault:store.vault.save()
     return k
 
 def parse(text):
@@ -80,11 +79,10 @@ def execute(store,cmd):
         store.run('update notes set done=1 where id=?',k)
         return f'Tarea #{k} completada.'
     when=args[1]
-    with store.db as db:
+    with store.transaction() as db:
         db.execute('update notes set day=?,done=0 where id=?',(when.date().isoformat(),k))
         db.execute("""insert into citas values(?,?,'normal',0,0,?) on conflict(id) do update set
         momento=excluded.momento,avisado=0""",(k,when.isoformat(timespec='minutes'),str(uuid4())))
-    if store.vault:store.vault.save()
     return f'#{k} actualizado para {when:%d/%m/%Y %H:%M}.'
 
 def reminders(store,now):

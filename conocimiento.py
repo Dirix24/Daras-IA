@@ -29,7 +29,7 @@ def consolidate(store,today=None,force=False):
     if not force and store.run('select 1 from diario where dia=?',day).fetchone():return False
     rows=list(store.run("""select n.id,n.body,n.section from notes n left join indice i on i.nota=n.id
         where i.nota is null and n.section in ('Memoria','Biblioteca','Investigación')"""))
-    with store.db as db:
+    with store.transaction() as db:
         for key,text,section in rows:
             normalized=normalize(text)
             attr,value=preference(text) if section=='Memoria' else (None,None)
@@ -39,7 +39,6 @@ def consolidate(store,today=None,force=False):
         db.execute("""insert into diario values(?,?,?,?) on conflict(dia) do update set
          incorporaciones=incorporaciones+excluded.incorporaciones,repetidas=excluded.repetidas,conflictos=excluded.conflictos""",
          (day,len(rows),repeated,conflicts))
-    if store.vault:store.vault.save()
     return True
 
 def report(store):
