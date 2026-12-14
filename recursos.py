@@ -9,16 +9,19 @@ def choose(folder,available=None,low_power=None):
         battery=psutil.sensors_battery() if hasattr(psutil,'sensors_battery') else None
         low_power=bool(battery and not battery.power_plugged and battery.percent<=25)
     base=folder/'qwen.gguf'
-    candidates=[base]
+    candidates=[]
+    if base.is_file() and base.stat().st_size*1.6+2*2**30<=available:candidates.append(base)
     extra=folder/'modelos'/'chatml'
-    if not low_power and extra.is_dir() and not extra.is_symlink():
+    if extra.is_dir() and not extra.is_symlink():
         for path in extra.glob('*.gguf'):
             if path.is_symlink() or not path.is_file():continue
             if path.stat().st_size*1.6+2*2**30>available:continue
             with path.open('rb') as f:
                 if f.read(4)==b'GGUF':candidates.append(path)
     physical=psutil.cpu_count(logical=False) or os.cpu_count() or 2
-    return max(candidates,key=lambda p:p.stat().st_size if p.exists() else 0),1 if low_power else min(4,max(1,physical-1 if physical>2 else physical))
+    if not candidates:return base,1
+    best=(min if low_power else max)(candidates,key=lambda p:p.stat().st_size)
+    return best,1 if low_power else min(4,max(1,physical-1 if physical>2 else physical))
 
 def huella(path):
     import hashlib
@@ -26,7 +29,7 @@ def huella(path):
         return hashlib.file_digest(stream,'sha256').hexdigest()
 
 def cargar(folder,config,constructor):
-    """Prueba los modelos compatibles de mayor a menor, sin cambiar pesos."""
+    """Usa el modelo elegido y vuelve al original si falla la carga."""
     import json
     selected,threads=choose(folder)
     base=folder/'qwen.gguf'

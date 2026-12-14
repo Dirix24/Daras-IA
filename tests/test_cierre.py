@@ -69,3 +69,22 @@ class Cierre(unittest.TestCase):
     def test_fuentes(self):
         data=[dict(url=f'https://{i}.example.org',extract=f'El recorrido medido es de {i} km en total.') for i in (3,5)]
         self.assertIn('Valores distintos en km',conocimiento.contrast(data,'recorrido'))
+    def test_vision(self):
+        from PIL import Image
+        from io import BytesIO
+        import vision,base64
+        source=self.root/'foto.png'
+        Image.new('RGB',(1800,900),'navy').save(source)
+        url=vision.preparar(source)
+        self.assertTrue(url.startswith('data:image/png;base64,'))
+        with Image.open(BytesIO(base64.b64decode(url.split(',')[1]))) as image:
+            self.assertEqual(image.size,(1280,640))
+        self.assertIsNone(vision.modelos(self.root))
+    def test_bateria(self):
+        base=self.root/'qwen.gguf'
+        base.write_bytes(b'GGUFprueba')
+        small=self.root/'modelos/chatml/ligero.gguf'
+        small.parent.mkdir(parents=True)
+        small.write_bytes(b'GGUF1')
+        self.assertEqual(recursos.choose(self.root,5*2**30,True),(small,1))
+        self.assertEqual(recursos.choose(self.root,5*2**30,False)[0],base)

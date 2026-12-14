@@ -1,7 +1,7 @@
 """Interfaz de escritorio local. Los recursos y datos viajan con la carpeta."""
 import os, sys, threading
 from pathlib import Path
-import instrucciones, nucleo,personal,documentos
+import vision, instrucciones, nucleo,personal,documentos
 from contextlib import contextmanager
 import continuidad, boveda, gestion, shutil, aula, conocimiento, recursos
 from escritorio import Tools
@@ -19,6 +19,12 @@ model = None
 def generate(req):
     global model
     with lock:
+        if req.get('imagen'):
+            if model is not None:
+                model.close()
+                model=None
+            yield from vision.responder(BASE,req['orden'],req['imagen'])
+            return
         if model is None:
             from llama_cpp import Llama
             model=recursos.cargar(BASE,req.get('lora'),Llama)
@@ -470,7 +476,11 @@ class Window(personal.Personal,Tools,QWidget):
         path,_=QFileDialog.getOpenFileName(self,'Adjuntar documento','',documentos.FILTER)
         if path:
             try:
-                self.file=(Path(path).name,read_file(Path(path)))
+                source=Path(path)
+                if (source.suffix.lower() in ('.png','.jpg','.jpeg','.webp','.tif','.bmp')
+                    and vision.modelos(BASE) and self.confirm('¿Analizar esta imagen con el modelo visual local? Solo se guardará el nombre y la respuesta. Elige No para extraer texto con OCR.')):
+                    self.file=(source.name,'[Imagen local]',vision.preparar(source))
+                else:self.file=(source.name,read_file(source))
                 self.attachment.setText('  '+self.file[0][:45])
                 self.attachment.show()
                 if len(self.file[1])>5000:self.warn('El texto quedará en el chat. El modelo puede recibir solo extractos.')
@@ -502,12 +512,14 @@ class Window(personal.Personal,Tools,QWidget):
         query=question
         if self.file:
             query+='\n\nDocumento: '+self.file[0]+'\n'+self.file[1]
+        imagen=self.file[2] if self.file and len(self.file)==3 else None
         self.add('user',query)
         self.detach()
         self.editor.clear()
         req=dict(messages=self.temp_rows[-10:]) if self.temp else self.store.context(self.chat,question)
         self.answer=''
         self.failed=''
+        req['imagen']=imagen
         req['orden']=question
         req['lora']=self.store.core.pref('lora')
         self.worker=Worker(req,question if self.web else '')

@@ -56,6 +56,10 @@ def main():
     torch.manual_seed(42)
     tok=AutoTokenizer.from_pretrained(args.base,local_files_only=True,trust_remote_code=False)
     base=AutoModelForCausalLM.from_pretrained(args.base,local_files_only=True,trust_remote_code=False,use_safetensors=True,torch_dtype=torch.bfloat16).to('cuda')
+    if (base.config.model_type,base.config.num_hidden_layers,base.config.hidden_size,
+        base.config.num_key_value_heads)!=( 'qwen2',28,1536,2):
+        raise ValueError('Este exportador requiere Qwen2.5 1.5B.')
+    from gguf_lora import exportar
     def batch(pair):
         q,a=pair
         template=tok.apply_chat_template([{'role':'user','content':q}],tokenize=False,add_generation_prompt=True)
@@ -90,6 +94,9 @@ def main():
                 return
         dest=args.salida/f'epoca-{epoch}'
         net.save_pretrained(dest,safe_serialization=True)
+        from safetensors.torch import load_file
+        matrices=load_file(dest/'adapter_model.safetensors',device='cpu')
+        exportar({k:v.float().numpy() for k,v in matrices.items()},dest/'adaptador.gguf')
         results['versions'].append({'path':dest.name,'loss':score(net)})
         (args.salida/'metricas.json').write_text(json.dumps(results,indent=2))
 if __name__=='__main__':main()
