@@ -56,6 +56,21 @@ def check(module,base):
         choice='Contesta únicamente A o B.\n¿Cuál es un color?\nA) azul\nB) lunes'
         output=''.join(module.generate(dict(messages=[('user',choice)],orden=choice)))
         verify('Formato restringido',output in ('A','B'))
+        win.new()
+        win.modo('Offline')
+        win.confirm=lambda _:True
+        for prompt in ['Recuerda que estoy estudiando astronomía','¿Qué estoy estudiando?',
+                       'Crea un proyecto llamado Observatorio','Avísame mañana a las 17 para observar','¿Qué tengo mañana?']:
+            win.prefill(prompt)
+            win.send.click()
+            app.processEvents()
+        verify('Memoria natural','astronomía' in win.rows()[3][1])
+        verify('Agenda y proyectos','17:00' in win.rows()[-1][1] and win.sql("select count(*) from notes where section='Proyectos'").fetchone()==(1,))
+        win.toggle_archive()
+        verify('Archivo',len(win.store.history('',True))==1)
+        win.sql('delete from chats where archived=1')
+        win.revocar_red()
+        verify('Sin red',win.mode=='Offline' and not win.store.core.pref('publicos'))
         win.close()
         db=module.Store(folder/'prueba.db')
         verify('Continuidad',db.run('select count(*) from turns').fetchone()==(2,))
