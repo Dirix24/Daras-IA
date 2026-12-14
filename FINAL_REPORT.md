@@ -1,6 +1,6 @@
 # DARAS AI · Informe consolidado de entrega
 
-14 de diciembre de 2026 · [Código de la revisión](https://github.com/Dirix24/Daras-IA/commit/35ac6977d21c66fb589ef86e31743d8f660dd4b8) · [Pruebas por plataforma](https://github.com/Dirix24/Daras-IA/actions/runs/49382813192)
+14 de diciembre de 2026 · [Código de la revisión](https://github.com/Dirix24/Daras-IA/commit/4473c773a64b23569597696f3dd5802c632c50d8) · [Pruebas por plataforma](https://github.com/Dirix24/Daras-IA/actions/runs/49383891250)
 
 **El escritorio Linux x86-64 se puede utilizar localmente. La especificación completa de DARAS 1.0 sigue sin cumplirse.** No se ha asignado una etiqueta estable ni publicado otra versión preliminar.
 
@@ -21,6 +21,12 @@ Al abrir por primera vez, elige **No** para empezar de cero. Para conservar dato
 - Qwen obtuvo originalmente 194/200 en aritmética. La calculadora local resolvió las 200. En las 196 preguntas repetidas con generación restringida, 196 respetaron el formato y 156 fueron correctas, frente a una respuesta exacta y 146 letras iniciales correctas en el ensayo original. Se modificó la decodificación, sin reentrenar. El OCR previo acertó 14/14 textos sintéticos. Estos resultados no miden inteligencia general.
 - Se comprobó exportación y carga de 112 matrices LoRA neutras en llama.cpp. Una generación determinista coincidió antes, durante y después. El ensayo acredita la reversión. No acredita mejora por entrenamiento ni conversión de un checkpoint entrenado.
 
+## Verificación de cierre
+
+Las 55 pruebas pasaron en el ASUS, en Ubuntu y en Windows. En macOS Intel se observó una carrera en la prueba de montaje cuando la comprobación terminaba antes de la espera. Se corrigió la prueba y se repitió 100 veces sin fallos en Linux. En el momento de integrar los cambios en main, los trabajos de macOS Intel y Apple Silicon de esa última revisión seguían en cola. Los resultados posteriores se pueden consultar en la ejecución enlazada al inicio.
+
+La repetición de OCR obtuvo 14 aciertos en 14 casos. En un historial sintético de 25.685 tokens se recuperó la clave del primer mensaje. El modelo añadió una frase en vez de devolver exclusivamente el código. En el ensayo de un mensaje individual de más de 40.000 caracteres devolvió la palabra exacta. La restricción de letras no cubre todas las instrucciones de formato.
+
 ## Límites concretos de publicación
 
 | Componente | Evidencia y motivo por el que falta validación |
@@ -34,8 +40,8 @@ Al abrir por primera vez, elige **No** para empezar de cero. Para conservar dato
 
 ## Espacio y limpieza
 
-Las entregas acumuladas ocupan unos 14,10 GB. La carpeta work/DARAS-DESARROLLO representa aproximadamente **15,16 GB recuperables**, contando enlaces físicos compartidos una sola vez. Las cifras varían con las compilaciones y el uso.
+Las entregas acumuladas ocupan unos 14,14 GB. La carpeta work/DARAS-DESARROLLO representa aproximadamente **15,16 GB recuperables**, contando enlaces físicos compartidos una sola vez. Las cifras varían con las compilaciones y el uso.
 
 Fuera de esa carpeta están las entregas bajo outputs, incluido un respaldo del agente de ensayo sin validar, los documentos, resultados y copias anteriores. También existen el código en GitHub y los artefactos de CI. No se instalaron servicios ni se modificaron discos de arranque. El sistema puede mantener cachés y registros recientes. No se auditó todo el equipo.
 
-El ZIP de Linux y su extracción independiente están respaldados fuera del desarrollo en el mismo disco. Esto no protege contra avería física. Conserva los archivos originales, documentos externos y contraseña. Antes de retirar manualmente la carpeta temporal, guarda una copia en otra unidad, comprueba los hashes y restaura el historial en una carpeta nueva. Comprueba también que no tengas datos o trabajos locales sin copiar. No se han eliminado archivos personales.
+El código se publicó en main y se respaldó como Codigo-DARAS.zip en la carpeta de entrega. El ZIP de Linux y su extracción independiente están respaldados fuera del desarrollo en el mismo disco. Esto no protege contra avería física. Conserva los archivos originales, documentos externos y contraseña. Antes de retirar manualmente la carpeta temporal, guarda una copia en otra unidad, comprueba los hashes y restaura el historial en una carpeta nueva. Comprueba también que no tengas datos o trabajos locales sin copiar. No se han eliminado archivos personales.
