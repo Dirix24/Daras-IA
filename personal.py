@@ -1,7 +1,7 @@
 """Panel personal y controles del historial y permisos."""
 from datetime import date,timedelta
 from pathlib import Path
-import ast,re,calendar
+import ast,re,html
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QDialog,QVBoxLayout,QHBoxLayout,QLabel,QLineEdit,QInputDialog,
  QCheckBox,QPushButton,QTextBrowser,QListWidget,QListWidgetItem,QFileDialog,QMenu,QMessageBox,
@@ -156,11 +156,13 @@ class Personal:
         lay.addWidget(view)
         checks={}
         def rebuild():
-            view.clear()
+            lines=[]
             for name,box in checks.items():
                 if not box.isChecked():continue
-                view.append('<h3>'+name+'</h3>')
-                view.insertPlainText((sections[name].strip() or 'Sin entradas.')+'\n')
+                value=html.escape(sections[name].strip() or 'Sin entradas.').replace('\n','<br>')
+                lines.append(f'<p style="color:#548bd5;font-size:15px;font-weight:600;margin:12px 0 4px">{name}</p><p style="margin:0 0 10px">{value}</p>')
+            view.setHtml(''.join(lines))
+            view.verticalScrollBar().setValue(0)
         def change(name,on):
             self.store.core.set('view_'+name,int(on))
             rebuild()
