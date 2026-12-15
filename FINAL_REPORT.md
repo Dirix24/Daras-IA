@@ -1,18 +1,24 @@
-# DARAS AI · Informe consolidado de entrega
+# DARAS AI · Entrega Linux híbrida
 
-14 de diciembre de 2026 · [Código de la revisión](https://github.com/Dirix24/Daras-IA/commit/4473c773a64b23569597696f3dd5802c632c50d8) · [Pruebas por plataforma](https://github.com/Dirix24/Daras-IA/actions/runs/49383891250)
+15 de diciembre de 2026 · [Código del paquete](https://github.com/Dirix24/Daras-IA/commit/dacf640de7129eaa3beab42b50377375aed044d3) · [Pruebas por plataforma](https://github.com/Dirix24/Daras-IA/actions/runs/49391793195) · [Publicación](https://github.com/Dirix24/Daras-IA/actions/runs/49392030622)
 
-**El escritorio Linux x86-64 se puede utilizar localmente. La especificación completa de DARAS 1.0 sigue sin cumplirse.** No se ha asignado una etiqueta estable ni publicado otra versión preliminar.
+## Descarga y primer uso
 
-## Qué abrir
+**[DARAS-Linux-Portable.zip](https://github.com/Dirix24/Daras-IA/releases/download/linux-hibrido.1/DARAS-Linux-Portable.zip)** · [SHA-256 de GitHub](https://github.com/Dirix24/Daras-IA/releases/download/linux-hibrido.1/SHA256SUMS.txt). Versión de evaluación para Linux x86-64, 1.483.530.419 bytes, SHA-256 `6993696ff0ca9dbdf0d30ddf0f86de9edd1f4d9569387811c3da02bb845ccbc4`. El flujo de distribución verificó el ZIP extraído, el ejecutable y los modelos, publicó el fichero y volvió a descargarlo para comprobar el hash.
 
-La entrega local actual está en outputs/Cierre-Linux. Haz doble clic en Daras/Daras. Para llevarla a otro equipo, extrae DARAS-Linux-Portable.zip en una carpeta nueva con permisos de escritura y ejecución. El ZIP mide 1.466.698.093 bytes y la carpeta extraída ocupa unos 1,89 GB. Su SHA-256 es `28d4b9285919cf879aa66e8f7eac1deafac05a4de0a64ef3c073ef6789069a8f`. Se verificaron la copia de entrega, los hashes de sus modelos y el arranque fuera del directorio de desarrollo.
+El ZIP local en outputs/Linux-Hibrido se compiló por separado en el ASUS. Mide 1.464.822.569 bytes y su SHA-256 es `52e88c2534a0f2bc01bbbb8bfecce2ef20ac07be4a08db4be67b3501f3a47703`. Usa el manifiesto del mismo canal que la descarga.
 
-Al abrir por primera vez, elige **No** para empezar de cero. Para conservar datos, cierra la aplicación antigua, guarda una copia independiente y elige **Sí** para seleccionar tu espacio.sqlite3 o un respaldo .vault de confianza. La aplicación conserva el cifrado anterior y rechaza el reemplazo de una base existente. Una base nueva queda inicialmente sin cifrar. Puedes activar la protección desde Configuración → Seguridad y copias. Guarda la contraseña por separado.
+Extrae la carpeta completa con permisos de escritura y ejecución. Abre Daras con doble clic. Elige No para empezar de cero. Para conservar datos, cierra la copia anterior, guarda un respaldo y elige Sí para importar una base de confianza. El cifrado de una base nueva se activa manualmente en Seguridad y copias.
 
-**Descarga pública anterior** · [ZIP Linux Core](https://github.com/Dirix24/Daras-IA/releases/download/linux-core-preview.1/DARAS-Linux-Portable.zip) · [SHA-256 correspondiente](https://github.com/Dirix24/Daras-IA/releases/download/linux-core-preview.1/SHA256SUMS.txt). Ese paquete de 1.483.500.400 bytes se descargó y comprobó en la [ejecución de distribución anterior](https://github.com/Dirix24/Daras-IA/actions/runs/49379034812). Carece de los cambios posteriores, incluido el asistente de importación.
+## Chat híbrido
 
-## Qué funciona y qué se midió
+Desde el globo autoriza temas públicos concretos. Automático decide si utilizar información guardada o consultar las fuentes permitidas. Investigación amplía la búsqueda. Offline bloquea nuevas búsquedas. El programa permite guardar y actualizar las fuentes para reutilizarlas. La eliminación de conversaciones no borra las notas independientes. Consulta la [guía](docs/USO.md#chat-híbrido-en-linux).
+
+Las 61 pruebas de código se superaron en Ubuntu, Windows y macOS Intel y Apple Silicon. El ejecutable local superó 17 comprobaciones. Se verificaron la memoria natural, el seguimiento de una pregunta sobre la segunda ley y la corrección de la falsa premisa de cinco leyes con evidencia recuperada. La respuesta del modelo todavía puede simplificar mal algunos conceptos. En particular, una fuerza neta cambia la velocidad y el movimiento uniforme no requiere una fuerza neta. Los dos modelos probados aceptaron premisas falsas sin recuperación. Se mantuvo Qwen 1.5B por su menor consumo. [Comparación](BENCHMARKS.md) · [Alcance de las pruebas](TEST_REPORT.md).
+
+## Resultados conservados y limitaciones
+
+### Ensayos anteriores
 
 - Aplicación Qt independiente, conversación Qwen offline, historial con búsqueda, permisos por conversación, E5, documentos, OCR español, agenda, tareas, proyectos y práctica adaptativa. Se conservó la interfaz y el motor. La selección de archivos ChatML utiliza RAM y batería. Solo se ensayó inferencia conversacional real con Qwen2.5 1.5B Q4_K_M.
 - El programa revisa notas pendientes cada 15 minutos mientras está abierto. Puede comparar números con las mismas unidades por dominio y mantener la periodicidad de investigaciones autorizadas después de un error. Se comparan extractos. No hay verificación autónoma de hechos ni evaluación educativa abierta general.
@@ -21,13 +27,13 @@ Al abrir por primera vez, elige **No** para empezar de cero. Para conservar dato
 - Qwen obtuvo originalmente 194/200 en aritmética. La calculadora local resolvió las 200. En las 196 preguntas repetidas con generación restringida, 196 respetaron el formato y 156 fueron correctas, frente a una respuesta exacta y 146 letras iniciales correctas en el ensayo original. Se modificó la decodificación, sin reentrenar. El OCR previo acertó 14/14 textos sintéticos. Estos resultados no miden inteligencia general.
 - Se comprobó exportación y carga de 112 matrices LoRA neutras en llama.cpp. Una generación determinista coincidió antes, durante y después. El ensayo acredita la reversión. No acredita mejora por entrenamiento ni conversión de un checkpoint entrenado.
 
-## Verificación de cierre
+### Verificación de la revisión anterior
 
 Las 55 pruebas pasaron en el ASUS, en Ubuntu y en Windows. En macOS Intel se observó una carrera en la prueba de montaje cuando la comprobación terminaba antes de la espera. Se corrigió la prueba y se repitió 100 veces sin fallos en Linux. En el momento de integrar los cambios en main, los trabajos de macOS Intel y Apple Silicon de esa última revisión seguían en cola. Los resultados posteriores se pueden consultar en la ejecución enlazada al inicio.
 
 La repetición de OCR obtuvo 14 aciertos en 14 casos. En un historial sintético de 25.685 tokens se recuperó la clave del primer mensaje. El modelo añadió una frase en vez de devolver exclusivamente el código. En el ensayo de un mensaje individual de más de 40.000 caracteres devolvió la palabra exacta. La restricción de letras no cubre todas las instrucciones de formato.
 
-## Límites concretos de publicación
+## Límites de la entrega actual
 
 | Componente | Evidencia y motivo por el que falta validación |
 | --- | --- |
@@ -40,8 +46,6 @@ La repetición de OCR obtuvo 14 aciertos en 14 casos. En un historial sintético
 
 ## Espacio y limpieza
 
-Las entregas acumuladas ocupan unos 14,14 GB. La carpeta work/DARAS-DESARROLLO representa aproximadamente **15,16 GB recuperables**, contando enlaces físicos compartidos una sola vez. Las cifras varían con las compilaciones y el uso.
+Las entregas acumuladas ocupan unos 17,49 GB. La carpeta work/DARAS-DESARROLLO representa aproximadamente **21,55 GB recuperables**, contando enlaces físicos compartidos una sola vez. Incluye los pesos de comparación de 3B, ausentes del paquete. Las cifras varían con las compilaciones.
 
-Fuera de esa carpeta están las entregas bajo outputs, incluido un respaldo del agente de ensayo sin validar, los documentos, resultados y copias anteriores. También existen el código en GitHub y los artefactos de CI. No se instalaron servicios ni se modificaron discos de arranque. El sistema puede mantener cachés y registros recientes. No se auditó todo el equipo.
-
-El código se publicó en main y se respaldó como Codigo-DARAS.zip en la carpeta de entrega. El ZIP de Linux y su extracción independiente están respaldados fuera del desarrollo en el mismo disco. Esto no protege contra avería física. Conserva los archivos originales, documentos externos y contraseña. Antes de retirar manualmente la carpeta temporal, guarda una copia en otra unidad, comprueba los hashes y restaura el historial en una carpeta nueva. Comprueba también que no tengas datos o trabajos locales sin copiar. No se han eliminado archivos personales.
+El ZIP público está verificado en Releases y el código está en main. El ZIP local y su extracción están fuera de la carpeta de desarrollo. Algunos archivos comparten almacenamiento mediante enlaces físicos. No constituyen una copia ante avería del disco. Cierra la aplicación, conserva los modelos opcionales que quieras reutilizar y respalda tu base, documentos y contraseña en otra unidad. Verifica una restauración antes de retirar manualmente la carpeta de desarrollo. No se han eliminado archivos personales.

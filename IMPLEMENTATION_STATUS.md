@@ -1,10 +1,10 @@
 # Estado de implementación
 
-Actualizado el 14 de diciembre de 2026. Revisión posterior a Linux Core, código 35ac697. La edición de escritorio sigue en desarrollo.
+Actualizado el 15 de diciembre de 2026. Linux híbrido, código dacf640. La edición de escritorio sigue en desarrollo.
 
 | Área | Comprobado | Trabajo pendiente |
 | --- | --- | --- |
-| Escritorio | Ventana Qt en Linux con inferencia real y biblioteca local. 55 pruebas locales. Doble clic en Thunar verificado en una carpeta aislada. | Validación de accesibilidad y flujos completos en otros sistemas. |
+| Escritorio | Ventana Qt en Linux con inferencia real y biblioteca local. 61 pruebas locales. Doble clic en Thunar verificado en una carpeta aislada. | Validación de accesibilidad y flujos completos en otros sistemas. |
 | Estudios | Fichas, cinco materias de práctica guiada, cuatro niveles, correcciones explicadas, progresión, repaso y agenda adaptativa. | Evaluación libre razonada en asignaturas arbitrarias y seguimiento longitudinal del método. |
 | Organización | Comandos en español, fechas, prioridad, repetición diaria o semanal, vista por rango e ICS básico. | Notificaciones físicas en cada sistema, edición avanzada de proyectos, mes natural y recurrencias ICS completas. |
 | Investigación | Una consulta real programada encontró seis extractos de tres dominios y programó la siguiente ejecución semanal. Pausa y cancelación locales descartan resultados. | Contraste de afirmaciones en páginas completas, control de caducidad, cuotas globales y más pruebas con fuentes hostiles. |
@@ -16,8 +16,12 @@ Actualizado el 14 de diciembre de 2026. Revisión posterior a Linux Core, códig
 | Plataformas | Linux x86-64 probado en escritorio. Las seis arquitecturas de la fase anterior terminaron de compilar en CI. Esta ampliación se ha empaquetado para Linux x86-64. | Dispositivos físicos, validación de la edición Core fuera de Linux x86-64, firma y notarización. |
 | Auto Connect | Agente Qt de sesión. Revocación, detección y control de cambios con dispositivos simulados. | Identificación física fiable, instalación optativa y pruebas de montaje real. |
 | Booteable | Sin cambios en discos físicos. | No hay imagen validada. Faltan herramientas live-build y QEMU en el entorno de trabajo y ensayos BIOS y UEFI. |
-| Modelos | Qwen2.5 1.5B Q4_K_M. 194/200 coincidencias aritméticas y 26/35 generales con Qwen. La herramienta numérica resolvió después las 200 operaciones. Perfiles de ahorro y selección local GGUF por recursos. Panel CPU, memoria, batería y disco. | Comparación con pesos mayores reales y detección fiable de VRAM. |
-| Distribución | [Preliminar Linux x86-64](https://github.com/Dirix24/Daras-IA/releases/tag/linux-core-preview.1) con pesos, tokenizador, OCR y modelo de voz. | Paquete universal sin duplicación, USB real y Releases estables. |
+| Modelos | Qwen2.5 1.5B Q4_K_M. 194/200 coincidencias aritméticas y 26/35 generales con Qwen. La herramienta numérica resolvió después las 200 operaciones. Perfiles de ahorro y selección local GGUF por recursos. Panel CPU, memoria, batería y disco. | Comparación con Qwen2.5 3B documentada en BENCHMARKS.md. Falta detección fiable de VRAM. |
+| Distribución | [Preliminar Linux x86-64](https://github.com/Dirix24/Daras-IA/releases/tag/linux-hibrido.1) con pesos, tokenizador, OCR y modelo de voz. | Paquete universal sin duplicación, USB real y Releases estables. |
+
+## Chat híbrido
+
+El globo controla los modos Automático, Offline e Investigación. La autorización se limita a temas públicos guardados. Las fuentes aceptadas se guardan por separado del historial y pueden actualizarse al superar siete días. Los resultados sin fecha suficiente no sirven como prueba de actualidad. La cobertura de temas y las fechas disponibles dependen del proveedor. La autorización no da acceso general a Internet al modelo.
 
 ## Cambios de Linux Core
 

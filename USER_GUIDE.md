@@ -9,7 +9,9 @@ Comienza por [preparar y actualizar la carpeta portable](PORTABLE.md). Abre Dara
 
 Si no se abre la ventana, comprueba el permiso de ejecución, el espacio libre y que se haya extraído todo el ZIP. Si el dispositivo está montado sin permitir ejecución, usa una ubicación autorizada. Si el chat no responde, verifica los archivos con pesos.sha256 y libera memoria. Si el micrófono no aparece, comprueba que existen arecord y la carpeta de Vosk. Si el OCR no obtiene texto, prueba un escaneo recto, bien iluminado y de mayor contraste.
 
-## Funciones posteriores a la descarga inicial
+## Chat híbrido y migración
+
+Consulta los [modos de red y permisos por tema](docs/USO.md#chat-híbrido-en-linux).
 
 - Para conservar tus datos al cambiar de versión consulta [Importación asistida](PORTABLE.md) en la guía de portabilidad.
 - Para pedir una sola letra escribe «Contesta únicamente A o B.» en una línea y las opciones con A) y B) en líneas separadas.

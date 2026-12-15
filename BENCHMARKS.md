@@ -46,3 +46,14 @@ Con el mismo modelo, orden y preguntas, la gramática de llama.cpp limitó la ge
 Se trata de una repetición con el vocabulario de salida restringido. No hubo entrenamiento ni preguntas inéditas. La opción esperada intervino solo en la corrección. La prueba llama al motor directamente. En la aplicación se activa solo ante una orden explícita con etiquetas completas, por ejemplo «Contesta únicamente A o B.» y las opciones en líneas separadas. [Registro](evaluacion/restringida.jsonl).
 
 Para reproducir el ensayo ejecuta `python evaluacion/ampliada.py resultados-restringidos.jsonl --restringida`.
+
+## Linux híbrido · comparación de respuestas abiertas
+
+Se compararon Qwen2.5 Instruct 1.5B y 3B Q4_K_M sin recuperación, con ChatML, 4.096 tokens de contexto, dos hilos CPU, temperatura cero y un máximo de 165 tokens por respuesta. Las seis preguntas cubrieron una premisa falsa, una enumeración neutral, un principio científico ficticio, masa y peso, geografía y programación. El límite de salida truncó algunas explicaciones. Es una comparación exploratoria. No se utilizó para entrenamiento.
+
+- Ambos aceptaron inicialmente el número falso de leyes de Newton. Al preguntar de forma neutral ambos indicaron tres, pero 1.5B confundió la tercera con gravitación. 3B respondió con más cautela al principio ficticio. Ambos identificaron Lisboa y usaron una copia invertida mediante slicing en Python.
+- En una prueba secuencial aparte con la misma pregunta sobre evaporación y 48 tokens de salida, 1.5B tardó 7,23 s y alcanzó 1.933.664 KiB de memoria residente máxima. 3B tardó 10,40 s y alcanzó 3.634.448 KiB. Es una observación por modelo, con el modelo inicializado y sin otra inferencia en paralelo. Los tiempos de las seis preguntas se solaparon con otras tareas y no sirven para calcular una ventaja relativa.
+- Se mantuvo 1.5B por el menor consumo en el ASUS y porque 3B también aceptó la premisa incorrecta. El segundo modelo se conservó solo en la carpeta de comparación. No está en el ZIP.
+- En el chat híbrido se retiró la cantidad solicitada de la búsqueda y se usó la evidencia obtenida para formular la explicación. Se identificaron tres leyes. Las dos referencias procedían de Wikipedia y Wikidata, que pueden compartir origen. La respuesta aún puede contener imprecisiones de redacción. Una segunda prueba sobre fotosíntesis detectó una mezcla del índice y el contenido. Se corrigió el recorte de frases y se repitió la prueba.
+
+Las preguntas de actualidad requieren fechas de publicación recientes en los resultados disponibles. La prueba de descarte con fechas simuladas no acredita cobertura de noticias en tiempo real.

@@ -1,5 +1,11 @@
 # Cambios
 
+## Linux híbrido · linux-hibrido.1
+
+- Integración de la biblioteca y la búsqueda autorizada en el chat. Síntesis neuronal y referencias conservadas por tema.
+- Corrección de premisas numéricas en la consulta, filtrado de resultados y separación de títulos y frases.
+- Memoria conversacional, creación de proyectos, recordatorios y agenda con expresiones naturales.
+
 ## Cambios posteriores a Linux Core
 
 - Importación asistida, gramática de respuesta y consolidación incremental.

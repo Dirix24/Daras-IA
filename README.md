@@ -2,19 +2,22 @@
 
 Asistente personal de Dirix24 para estudiar y organizar el trabajo con inferencia local. Aplicación de desarrollo en Qt 6 y PySide6. El modo de conversación se ejecuta en el equipo, sin navegador ni servicio web local.
 
-![Ventana Linux de la aplicación](docs/core.png)
+## Linux x86-64 · chat híbrido
 
-[Guía de uso](docs/USO.md) · [Estado de implementación](IMPLEMENTATION_STATUS.md) · [Compilaciones](https://github.com/Dirix24/Daras-IA/actions) · [Versiones](https://github.com/Dirix24/Daras-IA/releases)
+**[Descargar DARAS-Linux-Portable.zip · 1,48 GB](https://github.com/Dirix24/Daras-IA/releases/download/linux-hibrido.1/DARAS-Linux-Portable.zip)** · [SHA-256](https://github.com/Dirix24/Daras-IA/releases/download/linux-hibrido.1/SHA256SUMS.txt) · [Versión y requisitos](https://github.com/Dirix24/Daras-IA/releases/tag/linux-hibrido.1)
 
-## Cambios posteriores a la última descarga
+Versión de evaluación para Linux x86-64. La construcción pública se comprobó en Ubuntu 24.04. El ZIP incluye Python, Qwen2.5 1.5B Q4_K_M, E5, Vosk y OCR en español. La voz en Linux utiliza arecord y espeak-ng del sistema.
 
-La rama principal incorpora importación protegida, consolidación incremental, comparación de magnitudes por dominio y control del formato de respuestas. La evaluación restringida obtuvo [156 aciertos en 196 preguntas](BENCHMARKS.md). El adaptador de prueba no altera los pesos originales. La visión neuronal requiere un modelo externo compatible. [Informe consolidado](FINAL_REPORT.md).
+1. Extrae toda la carpeta en una ubicación con permisos de escritura y ejecución. Abre **Daras** con doble clic.
+2. En el primer inicio elige **No** para empezar de cero. Para conservar datos, cierra la copia anterior, [haz un respaldo](PORTABLE.md) y elige **Sí** para seleccionar tu base o copia cifrada. El cifrado de una base nueva viene desactivado.
+3. En el chat pulsa el **globo**. En **Automático**, abre **Autorizar temas públicos** y escribe un tema por línea. Para comprobar un concepto como «leyes de Newton», autoriza esas palabras. Cuando se requiera verificación, el buscador recibe el tema autorizado. Las notas y documentos se procesan en el equipo.
+4. Activa **Guardar y actualizar fuentes autorizadas** para reutilizar las referencias sin conexión. Puedes revisar y eliminar esas notas en Investigación. Usa **Offline** para impedir nuevas búsquedas o **Investigación** para ampliar la consulta. Para quitar los permisos elige **Revocar Internet y pausar búsquedas**.
 
-## Linux Core · versión preliminar para x86-64
+![Memoria natural en el ejecutable Linux, con datos de prueba](docs/hibrido.png)
 
-**[Descargar el ZIP con modelos](https://github.com/Dirix24/Daras-IA/releases/download/linux-core-preview.1/DARAS-Linux-Portable.zip)** · [SHA-256](https://github.com/Dirix24/Daras-IA/releases/download/linux-core-preview.1/SHA256SUMS.txt) · [Guía de usuario](USER_GUIDE.md) · [Compatibilidad](COMPATIBILITY.md)
+[Guía del chat](docs/USO.md#chat-híbrido-en-linux) · [Estado de implementación](IMPLEMENTATION_STATUS.md) · [Pruebas de distribución](https://github.com/Dirix24/Daras-IA/actions/runs/49392030622)
 
-Extrae todo el ZIP en una carpeta nueva con permisos de escritura y ejecución. Abre **Daras** con doble clic. El paquete de GitHub se probó en Ubuntu 24.04. Incluye Python, Qwen, E5, Vosk y OCR en español. El chat funciona sin Internet. La investigación en línea requiere conexión. **El cifrado es opcional y viene desactivado.** Antes de migrar una base, [guarda una copia](PORTABLE.md).
+La selección de fuentes utiliza coincidencias temáticas, dominios, fechas disponibles y deduplicación. Qwen redacta la explicación con los textos recuperados y el programa añade las direcciones originales. Las referencias pueden compartir origen. La detección de incertidumbre es imperfecta. Revisa las fuentes cuando necesites precisión.
 
 El panel diario reúne hábitos, objetivos y listas. Puedes buscar en el historial, fijar conversaciones, agruparlas por proyecto y elegir si otro chat puede aportar contexto. La biblioteca admite EPUB y documentos escaneados. Puedes exportar a PDF, DOCX, XLSX, PPTX, Markdown y texto.
 
@@ -37,7 +40,7 @@ El ejecutable de la raíz del repositorio pertenece al [prototipo histórico](do
 ## Funciones
 
 - Chat con respuesta progresiva y carga del historial en páginas de 40 mensajes. Los extractos para el modelo no reemplazan el texto guardado.
-- Memoria explícita mediante «recuerda:» y «corrige:». El chat temporal omite la memoria y la biblioteca. Los documentos se consultan localmente con selección textual y reordenación semántica E5 si están instalados sus pesos.
+- Memoria mediante «Recuerda que estoy estudiando mecánica», «recuerda:» y «corrige:». El chat temporal omite la memoria y la biblioteca. Los documentos se consultan localmente con selección textual y reordenación semántica E5 si están instalados sus pesos.
 - Agenda y tareas mediante comandos en español con confirmación. Ejemplo: «Crea una tarea repasar química mañana a las 18:00 prioridad alta cada semana». Importación y exportación básica de ICS.
 - Fichas por materia, corrección por coincidencia de texto, repaso espaciado, progreso y planificación de sesiones.
 - Investigación inmediata o programada por tema. La cola persiste al reiniciar. La aplicación debe estar abierta para ejecutar consultas y avisar de recordatorios.
