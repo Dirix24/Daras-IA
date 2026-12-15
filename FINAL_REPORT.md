@@ -6,7 +6,7 @@
 
 **[DARAS-Linux-Portable.zip](https://github.com/Dirix24/Daras-IA/releases/download/linux-laboratorio.2/DARAS-Linux-Portable.zip)** · [SHA-256 de GitHub](https://github.com/Dirix24/Daras-IA/releases/download/linux-laboratorio.2/SHA256SUMS.txt) · [Edición anterior](https://github.com/Dirix24/Daras-IA/releases/tag/linux-hibrido.1)
 
-Linux x86-64 en evaluación. El ZIP de GitHub mide 1.483.559.456 bytes y tiene SHA-256 `5d1c4564d17af4ec53a8b4c3de642796260cf6da4e347146403a87f4a357c423`. La compilación local del ASUS mide 1.466.745.556 bytes y tiene SHA-256 `e0eec7ca04d37aa6a24966aabe9aaf9612f82e70d031c01ae5a398a7f18f5a33`. Usa el manifiesto que acompaña a cada compilación.
+Linux x86-64 en evaluación. El ZIP de GitHub mide 1.483.559.456 bytes y tiene SHA-256 `5d1c4564d17af4ec53a8b4c3de642796260cf6da4e347146403a87f4a357c423`. La compilación local se retiró tras la verificación. Usa el manifiesto de GitHub para esta descarga.
 
 Extrae la carpeta completa en una unidad con permisos de escritura y ejecución. Abre Daras con doble clic. Elige No para empezar de cero. Para migrar, cierra la copia anterior, guarda un respaldo y elige Sí para importar una base de confianza. Conserva la versión anterior hasta comprobar tus datos. La base nueva usa SQLite sin cifrado salvo que actives la protección.
 
@@ -41,15 +41,23 @@ La repetición de OCR obtuvo 14 aciertos en 14 casos. En un historial sintético
 | --- | --- |
 | Linux | Probado en el ASUS y en rutas distintas. Falta un USB físico autorizado, expulsión y reconexión, pruebas prolongadas y cortes de alimentación. El audio requiere arecord y espeak-ng del anfitrión. No se detectó /dev/snd en el entorno de ejecución. Se probaron voz sintética y reconocimiento local, sin conversación acústica completa. |
 | Windows y macOS | Se ensayó el código en Actions. En Windows, Qt offscreen produjo un PDF sin texto recuperable. La prueba pasó con Qt nativo, una fuente explícita y extracción adicional por PDFium. Faltan paquetes actuales con voz y OCR compatibles, apertura física, firma y notarización cuando proceda. Los ZIP históricos no validan esta revisión. |
-| Auto Connect | El ZIP de ensayo de Linux ocupa 89.707.463 bytes. SHA-256 e20cdc64c9736d89c852d7ecbdf8a2e9d54c1e4c3988f0cc876240ffc46259aa. Se comprobó el arranque sin pantalla. Autorización de sesión, verificación, reconexión y revocación se probaron con dobles de prueba. La identidad de montaje no autentica físicamente el dispositivo. Sin instalación persistente ni validación de agentes de otros sistemas. |
+| Auto Connect | El ZIP de ensayo retirado de Linux ocupaba 89.707.463 bytes. SHA-256 e20cdc64c9736d89c852d7ecbdf8a2e9d54c1e4c3988f0cc876240ffc46259aa. Se comprobó el arranque sin pantalla. Autorización de sesión, verificación, reconexión y revocación se probaron con dobles de prueba. La identidad de montaje no autentica físicamente el dispositivo. Sin instalación persistente ni validación de agentes de otros sistemas. |
 | Entrenamiento y visión | Faltan CUDA BF16, pesos originales Transformers y conjuntos autorizados de calidad para LoRA. El módulo visual admite entrada local para MTMD. Faltan modelo visual y proyector compatibles para verificarlo. Se validó la preparación de la imagen. No se descargaron pesos nuevos. |
 | Arranque y universal | Sin live-build, QEMU ni /dev/kvm locales. No se construyó ni probó una ISO BIOS/UEFI. No hay imagen de sistema o matriz completa de paquetes validados para distribuir una edición universal. |
 | Actualización | Importación asistida y copias verificadas. No se verificaron actualizaciones automáticas firmadas, recuperación ante desconexiones físicas ni varios años de uso. |
 
-## Espacio y limpieza
+## Verificación independiente y limpieza
 
-Medición aproximada de 22,49 GB en work/DARAS-DESARROLLO al descontar enlaces compartidos con outputs. El espacio realmente liberado puede variar si hay otros enlaces. No se ha eliminado ningún archivo personal. El modelo opcional 3B no se distribuye y puede perderse al borrar la carpeta temporal.
+El 15 de diciembre de 2026 se retiró la carpeta de desarrollo de su ruta original. Se descargaron de nuevo el ZIP de linux-laboratorio.2 y su manifiesto desde GitHub Releases. El SHA-256 coincidió con el publicado. También se verificaron los archivos incluidos en pesos.sha256 y el permiso de ejecución.
 
-Antes de limpiar, conserva el ZIP con su manifiesto, el código, las bases personales, copias cifradas, documentos y modelos opcionales que quieras reutilizar. Comprueba primero la apertura y la recuperación de datos fuera de la carpeta temporal. Cierra la aplicación antes de mover cualquier base. No borres la carpeta si es la única copia de esos datos.
+La compilación local y el ejecutable descargado superaron por separado las 19 comprobaciones de autoprueba en Linux con Qt sin pantalla, directorios de usuario temporales y sin activar el entorno Python de desarrollo. Se usaron datos sintéticos. Estas comprobaciones incluyen inferencia local, recuperación de Biblioteca, OCR, carga de Vosk y persistencia. El ensayo no certifica el micrófono, una unidad USB física ni otros sistemas operativos.
 
-Para comprobar un USB físico, copia Daras completo a una unidad que permita ejecutar programas, abre Daras con doble clic, guarda un recuerdo de prueba en Offline, cierra, expulsa la unidad correctamente, vuelve a conectarla y consulta el recuerdo. Para comprobar el audio, selecciona el micrófono del equipo, pulsa el micrófono de DARAS, acepta la captura, dicta una frase de prueba y verifica la transcripción y la lectura en voz alta. Linux requiere arecord y espeak-ng para esas funciones.
+| Espacio disponible en el mismo sistema de archivos | Bytes | GB decimales | GiB |
+| --- | ---: | ---: | ---: |
+| Antes de descargar y limpiar | 873.919.610.880 | 873,92 | 813,90 |
+| Después de limpiar | 920.648.863.744 | 920,65 | 857,42 |
+| Recuperación neta medida | 46.729.252.864 | 46,73 | 43,52 |
+
+Se retiraron los entornos de desarrollo, las dependencias locales del proyecto, los modelos de prueba, las compilaciones, los paquetes redundantes y la descarga de comprobación. El espacio disponible puede variar por actividad del sistema. Se preservaron las bases originales y se aislaron los archivos de datos y copias de procedencia incierta con permisos privados. La comprobación de integridad de la base personal fue satisfactoria y su huella permaneció idéntica. Los datos privados quedaron fuera de GitHub.
+
+Para volver a utilizar la aplicación, extrae el ZIP en una carpeta nueva e importa la base de confianza durante el primer inicio. Conserva el original hasta comprobar que puedes recuperar los datos.
