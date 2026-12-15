@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 from difflib import SequenceMatcher
 from continuidad import terms
 
-MODOS=('Automático','Offline','Investigación')
+MODOS=('Automático','Normal','Profundo','Offline','Investigación')
 NUM=r'(?:[0-9]{1,2}|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)'
 COUNT=re.compile(r'\b'+NUM+r'\s+(?=(?:leyes|principios|postulados|axiomas|teoremas|planetas|continentes|estados|elementos|mandamientos|océanos|fases|reglas)\b)',re.I)
 FRESH=re.compile(r'\b(?:ahora|actual(?:mente|es)?|reciente[s]?|vigente[s]?|hoy|ayer|noticias|últim[oa]s?|esta semana|precio|cotización|en directo|este año|presidente|alcalde|pronóstico|clima|20[2-9]\d)\b',re.I)

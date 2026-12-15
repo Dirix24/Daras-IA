@@ -1,5 +1,5 @@
 """Funciones de escritorio que usan la misma base de datos que el chat."""
-import json,shutil,subprocess
+import re,json,shutil,subprocess
 from datetime import datetime,date,timedelta
 from pathlib import Path
 from PySide6.QtCore import QEvent,QThread,Signal,QTimer,QProcess,Qt
@@ -98,6 +98,8 @@ class Tools:
 
     def lock_session(self):
         if not self.store.vault:return
+        self.lab.timer.stop()
+        self.lab.interrupt("pausa")
         self.handsfree=False
         self.speech.kill()
         self.timer.stop()
@@ -105,7 +107,7 @@ class Tools:
         if self.worker:self.worker.requestInterruption()
         if self.dictation:self.dictation.requestInterruption()
         for widget in QApplication.topLevelWidgets():widget.hide()
-        if self.worker or self.dictation or self.job:QTimer.singleShot(500,self.lock_session)
+        if self.lab.active or self.worker or self.dictation or self.job:QTimer.singleShot(500,self.lock_session)
         else:QApplication.quit()
 
     def resources(self):
@@ -145,7 +147,7 @@ class Tools:
             else:
                 self.warn('Recordatorio · '+title)
                 QApplication.alert(self)
-        if self.job or self.temp or self.store.core.pref('modo')=='Offline':return
+        if (getattr(self,"lab",None) and self.lab.active) or self.job or self.temp or self.store.core.pref('modo')=='Offline':return
         row=self.sql("select id,tema from cola where estado='pendiente' and fecha<=? order by fecha limit 1",datetime.now().isoformat()).fetchone()
         if not row and self.store.core.pref('guardar_web')=='1':
             allowed=self.store.core.pref('publicos').splitlines()
@@ -225,14 +227,16 @@ class Tools:
         try:
             cmd=gestion.parse(question)
             if not cmd:
-                history=self.rows() if self.chat else []
+                history=[(r,t) for r,t in self.rows() if r=='user' and not re.match(r'^(recuerda|no olvides|memoriza|guarda|anota)',t,re.I)] if self.chat else []
                 memo=self.store.context(self.chat or -1,question)['memory'] if hibrido.es_pregunta_personal(question) else ''
                 answer=hibrido.recuerdo(question,history+[('user',question)],memo)
                 if not answer:return False
                 cmd=('recall',answer)
             detail=' · '.join(str(v) for v in cmd[1:] if v)
-            if cmd[0] not in ('list','tomorrow','recall','projects') and not self.confirm('¿Aplicar este cambio local?\n'+question+'\n\n'+detail):return True
-            response=cmd[1] if cmd[0]=='recall' else gestion.execute(self.store,cmd)
+            risk=cmd[0] in ('done','move','project') or (cmd[0]=='create' and cmd[-1]) or (
+                cmd[0] in ('learn','note','create') and gestion.SENSIBLE.search(question))
+            if risk and not self.confirm('¿Aplicar este cambio local?\n'+question+'\n\n'+detail):return True
+            response=cmd[1] if cmd[0]=='recall' else gestion.local(self.store,cmd)
             if not self.chat:
                 self.chat=self.sql('insert into chats(title) values(?)',question[:60]).lastrowid
                 self.heading.setText(question[:42])

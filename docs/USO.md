@@ -63,3 +63,11 @@ Activa **Guardar y actualizar fuentes autorizadas** para guardar referencias en 
 Para memorizar un dato escribe «Recuerda que estoy estudiando mecánica». Para gestionarlo abre Memoria. Para organizarte prueba «Avísame mañana a las 16 para repasar», «Crea un proyecto llamado Taller» y «¿Qué tengo mañana?». Revisa los cambios antes de confirmarlos.
 
 La detección de incertidumbre es heurística. No todas las preguntas disponen de fuentes útiles o fechadas. Comprueba los enlaces y los datos importantes. Dos referencias pueden compartir origen.
+
+## Laboratorio y memoria
+
+En un chat normal con memoria activa puedes decir «Recuerda que estoy estudiando mecánica», «¿Qué estudio?» y «Organiza mi semana». La propuesta de siete días deja intacta la agenda. «Deshacer» retira la última creación local disponible. El historial sigue guardado y se elimina por separado. Los datos sensibles y los cambios importantes requieren confirmación.
+
+El globo permite elegir Normal, Automático, Profundo, Investigación u Offline. Profundo añade una segunda lectura local a las respuestas libres y amplía la búsqueda si has autorizado el tema. Las revisiones pueden equivocarse. Para trabajar sin búsquedas elige Offline. Revocar elimina los permisos públicos.
+
+En Laboratorio escribe un objetivo y pulsa Añadir a la cola. Puedes volver al chat, pausar, reanudar, cancelar o eliminar ensayos. El chat tiene prioridad. Las interrupciones reinician el ensayo desde el principio. Los roles comparten Qwen por turnos. Solo Guardar verificado incorpora un cálculo comprobado en Biblioteca. Los textos de prueba se conservan en la base local. No incluyas secretos en los objetivos. El programa no descarga modelos ni entrena automáticamente.

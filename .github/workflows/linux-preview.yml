@@ -66,11 +66,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag=$(cat distribucion/LINUX_VERSION)
-          [[ "$tag" =~ ^linux-hibrido\.[0-9]+$ ]]
+          [[ "$tag" =~ ^linux-laboratorio\.[0-9]+$ ]]
           cd entrega
           sha256sum -c SHA256SUMS.txt
           cat SHA256SUMS.txt
-          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "DARAS · Linux x86-64 · $tag" --notes "Chat híbrido en evaluación. Permisos persistentes por tema desde el globo. Extrae la carpeta completa y abre Daras. Incluye Qwen, E5, Vosk y OCR en español. Requiere un escritorio Linux compatible con Ubuntu 24.04 o posterior. El sonido usa arecord y espeak-ng del sistema. Sin certificación de USB físico, audio ni otros sistemas. Guarda una copia de tu base antes de migrar." DARAS-Linux-Portable.zip SHA256SUMS.txt
+          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "DARAS · Linux x86-64 · $tag" --notes "Laboratorio experimental secuencial con un único Qwen2.5 1.5B compartido. Cálculos verificables y memoria reversible. Permisos persistentes por tema desde el globo. Extrae la carpeta completa y abre Daras. Incluye Qwen, E5, Vosk y OCR en español. Requiere un escritorio Linux compatible con Ubuntu 24.04 o posterior. El sonido usa arecord y espeak-ng del sistema. Sin certificación de USB físico, audio ni otros sistemas. Guarda una copia de tu base antes de migrar." DARAS-Linux-Portable.zip SHA256SUMS.txt
           mv DARAS-Linux-Portable.zip original.zip
           gh release download "$tag" --pattern DARAS-Linux-Portable.zip
           sha256sum -c SHA256SUMS.txt

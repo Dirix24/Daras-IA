@@ -27,6 +27,12 @@ def parse(text):
     text=text.strip().rstrip('?.')
     text=re.sub(r'^¿?(?:(?:por favor[, ]+)|(?:puedes |podrías |quiero que |necesito que ))','',text,flags=re.I)
     text=re.sub(r'[, ]+por favor$','',text,flags=re.I)
+    if re.fullmatch(r'deshacer|deshaz(?: la última acción| lo último)?',text,re.I):return ('undo',)
+    if re.fullmatch(r'¿?(?:qué recuerdas de mí|mis recuerdos|ver recuerdos|qué sabes de mí)',text,re.I):return ('memories',)
+    if re.search(r'^(?:organiza|planifica|organizar|planificar|hazme un plan|ayúdame a organizar).*\bsemana(?:l)?\b',text,re.I):return ('weekly',)
+    m=re.fullmatch(r'(?:crea (?:una )?nota|guarda (?:una )?nota|toma nota|anota esto)\s*:?\s+(.+)',text,re.I)
+    if m:return ('note',m[1])
+    if re.match(r'^prefiero\s+',text,re.I):return ('learn',text)
     m=re.fullmatch(r'(?:recuerda que|no olvides que|ten en cuenta que|guarda en (?:tu )?memoria(?: que)?|acuérdate de que|quiero que recuerdes que|recuerdes que|recordar que)\s+(.+)',text,re.I)
     if m:return ('learn',m[1])
     if re.fullmatch(r'¿?(?:qué proyectos tengo|mis proyectos|muéstrame mis proyectos)',text,re.I):return ('projects',)
@@ -152,3 +158,64 @@ def grade(store,key,answer):
     due=date.today()+timedelta(days=[1,2,4,7,14,30,60][level])
     store.run('update fichas set nivel=?,vence=?,intentos=intentos+1,aciertos=aciertos+? where id=?',level,due.isoformat(),int(ok),key)
     return ok,correct,due
+
+SENSIBLE=re.compile(r'@|(?:\d[ -]?){7,}|\b(?:mi nombre|me llamo|apellido|clave|password|contraseñas?|contraseña|token|secreto|privad[oa]|api[_ -]?key|tarjeta|banco|iban|dni|pasaporte|diagnóstico|medicación|enfermedad|teléfono|dirección|salud|médic[oa]|alergia|pin|credencial|salario)\b',re.I)
+STUDY=re.compile(r'^(?:estoy (?:estudiando|aprendiendo)|estudio|curso)\s+(.+)',re.I)
+UNDO="""
+create table if not exists acciones_locales(
+ nota integer primary key references notes(id) on delete cascade, serie integer unique);
+create trigger if not exists invalidar_deshacer after update on notes
+ begin delete from acciones_locales where nota=old.id; end;
+create trigger if not exists invalidar_cita after update on citas
+ begin delete from acciones_locales where nota=old.id; end;
+"""
+
+def memoria_activa(store):
+    if store.core.pref('memory','1')!='1':return []
+    return [s for s, in store.run("select body from notes join permisos on nota=id where section='Memoria' and usar=1 order by id desc limit 60")]
+
+def semanal(store):
+    match=next((m for s in memoria_activa(store) if (m:=STUDY.match(s))),None)
+    if not match:return '¿Qué materia quieres planificar? Puedes decir «Recuerda que estoy estudiando…» y pedirme después que organice tu semana.'
+    subject=match[1]
+    result=[f'Te propongo esta semana de {subject}. Aún no he cambiado tu agenda.']
+    for i,exercise in enumerate(['Haz un diagnóstico y anota dudas','Repasa los conceptos difíciles','Resuelve dos ejercicios guiados','Explica un concepto sin mirar apuntes','Practica con un problema nuevo','Haz una prueba corta','Revisa errores y prepara el próximo repaso']):
+        day=date.today()+timedelta(days=i)
+        busy=store.run("select count(*) from notes where day=? and section in ('Tareas','Agenda') and done=0",day.isoformat()).fetchone()[0]
+        result.append(f'- {day:%d/%m} · {15 if busy else 35} min · {exercise}'+(f' ({busy} compromisos pendientes)' if busy else ''))
+    return '\n'.join(result)
+
+def local(store,cmd):
+    action,*args=cmd
+    if action=='weekly':return semanal(store)
+    if action=='memories':
+        return '\n'.join('• '+s for s in memoria_activa(store)) or 'No hay recuerdos disponibles con permiso de uso.'
+    if action=='undo':
+        with store.transaction() as db:
+            row=db.execute('select nota from acciones_locales order by serie desc limit 1').fetchone()
+            if not row:return 'No hay una creación reciente que se pueda deshacer.'
+            db.execute('delete from notes where id=?',row)
+        return 'He deshecho la última creación local. El historial de la conversación se conserva.'
+    if action not in ('learn','note','create','project'):return execute(store,cmd)
+    if action=='learn' and store.core.pref('memory','1')!='1':
+        return 'La memoria está desactivada. No he guardado el dato como recuerdo.'
+    with store.transaction() as db:
+        if action=='create':
+            section,title,when,priority,repeat=args
+            key=db.execute('insert into notes(section,body,day) values(?,?,?)',(section,title,when.date().isoformat())).lastrowid
+            db.execute('insert into citas values(?,?,?,?,0,?)',(key,when.isoformat(timespec='minutes'),priority,repeat,str(uuid4())))
+            response=f'He anotado «{title}» en {section} para el {when:%d/%m a las %H:%M} (#{key}).'
+        else:
+            section={'learn':'Memoria','note':'Biblioteca','project':'Proyectos'}[action]
+            body=args[0].strip()
+            if db.execute('select 1 from notes where section=? and body=?',(section,body)).fetchone():
+                return f'Ya lo tenía guardado en {section}.'
+            key=db.execute('insert into notes(section,body,day) values(?,?,?)',(section,body,date.today().isoformat())).lastrowid
+            study=STUDY.match(body)
+            response={'learn':'Lo recordaré. Tendré en cuenta esa información en nuestras conversaciones.',
+                      'note':'He guardado la nota en Biblioteca.','project':'He creado el proyecto «'+body+'».'}[action]
+            if action=='learn' and study:
+                response=f'Lo recordaré. Tendré en cuenta que estás estudiando {study[1]} cuando te ayude con tus estudios.'
+        db.execute('insert into acciones_locales select ?,coalesce(max(serie),0)+1 from acciones_locales',(key,))
+        db.execute('delete from acciones_locales where serie <= (select max(serie)-20 from acciones_locales)')
+    return response
