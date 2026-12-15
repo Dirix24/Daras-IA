@@ -213,11 +213,11 @@ class Panel(QDialog):
     def render(self,*args):
         m=agentes.recursos_actuales(self.w.home)
         temp=f" · {m['temperatura']:.0f} °C" if m['temperatura'] else ''
-        self.stats.setText(f"CPU {m['cpu']:.0f} % · RAM libre {m['ram']:.1f} GiB · Disco libre {m['disco']:.1f} GiB"+temp)
+        self.stats.setText(f"GPU {agentes.grafica()} · CPU {m['cpu']:.0f} % · RAM libre {m['ram']:.1f} GiB · Disco libre {m['disco']:.1f} GiB"+temp)
         counts=self.w.sql("select count(*),coalesce(sum(validado),0),count(origen),sum(estado='error') from ensayos where date(fecha)=date('now','localtime')").fetchone()
         models=[self.w.home/'qwen.gguf',*(self.w.home/'modelos/laboratorio').glob('*.gguf')]
         names=', '.join(p.name for p in models if p.is_file()) or 'Sin pesos locales'
-        self.report.setText(f'Modelos locales · {names}    |    Hoy · {counts[0]} ensayos · {counts[1]} verificados · {counts[2]} incorporados · {counts[3] or 0} errores')
+        self.report.setText(f'Modelos locales · {names}    |    Hoy · Ensayos {counts[0]} · Verificados {counts[1]} · Incorporados {counts[2]} · Errores {counts[3] or 0}')
         lines=[]
         key=self.current()
         if key is None:

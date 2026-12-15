@@ -89,6 +89,7 @@ def buscar(query,deep,current,stop):
     if not current and not stop():
         relevant=[p for p in pages if p.get('source')=='Wikipedia' and keys(p.get('title',''))==keys(query)]
         ampliar(relevant)
+        if relevant and not stop():leer_articulo(relevant[0],query)
     return seleccionar(pages,query,current,5 if deep else 3)
 
 def recortar(text,limit=700):
@@ -171,3 +172,28 @@ def recuerdo(q,messages,memory):
 
 def dudosa(text):
     return bool(re.search(r'\b(?:no (?:lo sé|sé|conozco|dispongo|estoy segur[oa]|tengo información|puedo confirmar|puedo verificar)|desconozco|no hay información)\b',text,re.I))
+
+def leer_articulo(item,query):
+    """Recupera el texto completo por ID desde el proveedor permitido y guarda solo pasajes útiles."""
+    from companiona import request_json
+    page=str(item.get('pageid',''))
+    if not page.isdigit() or item.get('source')!='Wikipedia':return
+    try:
+        payload=request_json(dict(action='query',pageids=page,prop='extracts',explaintext=1,format='json'))
+        article=payload['query']['pages'][page]['extract']
+        if not isinstance(article,str):return
+    except (OSError,ValueError,TypeError,KeyError):return
+    wanted=keys(query)
+    intro=item.get('extract','')
+    fragments=[]
+    for paragraph in article.splitlines()[:900]:
+        if not 50<len(paragraph)<3500 or DANGER.search(paragraph):continue
+        for line in re.split(r'(?<=[.!?])\s+',limpiar(paragraph)):
+            if not 55<=len(line)<=290 or line in intro:continue
+            score=len(keys(line)&wanted)
+            if score:fragments.append((score,line))
+    out=recortar(intro,480) if 'Secciones:' not in intro else intro
+    for _,line in sorted(fragments,key=lambda pair:-pair[0]):
+        if len(out)+len(line)<698 and line not in out:out+=' '+line
+    if len(out)>len(intro) or (fragments and len(intro)>700 and len(out)>480):
+        item['extract']=out

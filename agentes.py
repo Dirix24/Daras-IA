@@ -26,6 +26,19 @@ create table if not exists mensajes_lab(
 """
 GIB=1024**3
 
+@lru_cache(maxsize=1)
+def grafica():
+    cards=[]
+    for path in Path('/sys/class/drm').glob('card[0-9]*/device'):
+        try:
+            code=(path/'vendor').read_text().strip()
+            vendor={'0x8086':'Intel','0x10de':'NVIDIA','0x1002':'AMD'}.get(code,code)
+            vram=path/'mem_info_vram_total'
+            if vram.exists():vendor+=f' {int(vram.read_text())/GIB:.1f} GiB'
+            cards.append(vendor)
+        except (OSError,ValueError):continue
+    return ', '.join(cards) or 'sin datos'
+
 def recursos_actuales(root):
     battery=psutil.sensors_battery() if hasattr(psutil,'sensors_battery') else None
     try:

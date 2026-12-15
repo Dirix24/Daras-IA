@@ -5,6 +5,7 @@ import laboratorio, agentes, hibrido, vision, instrucciones, nucleo,personal,doc
 from contextlib import contextmanager
 import continuidad, boveda, gestion, shutil, aula, conocimiento, recursos
 from escritorio import Tools
+from PySide6.QtGui import QTextBlockFormat
 from PySide6.QtWidgets import QInputDialog
 from PySide6.QtCore import QTimer
 
@@ -485,8 +486,11 @@ class Window(personal.Personal,Tools,QWidget):
                 self.transcript.insertPlainText(text+'\n\n')
             else:
                 self.transcript.setTextColor(QColor('#152645' if self.light else '#e5efff'))
-                self.transcript.textCursor().insertMarkdown(text)
-                self.transcript.insertPlainText('\n\n')
+                cursor=self.transcript.textCursor()
+                cursor.insertMarkdown(text)
+                cursor.insertBlock(QTextBlockFormat())
+                cursor.insertBlock(QTextBlockFormat())
+                self.transcript.setTextCursor(cursor)
         self.transcript.setTextColor(QColor('#152645' if self.light else '#e5efff'))
         self.transcript.ensureCursorVisible()
 
@@ -648,7 +652,7 @@ class Window(personal.Personal,Tools,QWidget):
         if self.handsfree and (self.file or self.web or not self.dictation):self.stop_voice()
         if not (self.handsfree or self.temp or self.file) and self.command(question):return
         web=''
-        if self.mode!='Offline' and not (self.file or self.temp or self.handsfree):
+        if self.mode not in ('Offline','Normal') and not (self.file or self.temp or self.handsfree):
             web=hibrido.autorizada(question,self.store.core.pref('publicos'))
         if self.web:
             if self.file:return self.warn('Quita el adjunto para investigar en internet.')
