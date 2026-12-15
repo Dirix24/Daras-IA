@@ -1,5 +1,18 @@
 # Verificación técnica
 
+## Linux con laboratorio · f643d2d
+
+[Construcción y publicación](https://github.com/Dirix24/Daras-IA/actions/runs/49466021285). Se superaron 69 pruebas locales. En la copia extraída del ZIP local el primer proceso de autoprueba terminó con código 143 después de Vosk. Al repetir la misma orden se completaron las 19 comprobaciones con salida cero. El proceso de GitHub ejecutó también la prueba del binario extraído. Se cotejaron las huellas de los pesos.
+
+- Se abrió una copia aislada con doble clic automatizado en Thunar. Se comprobó la ruta del ejecutable propietario de Primer inicio y de DARAS AI, además de la creación de la base. No se necesitó navegador.
+- En otra copia del ejecutable, con base de prueba offline, se escribieron cuatro mensajes en la ventana nativa, comprobando la escritura de cada turno antes de enviar el siguiente. El asistente guardó mecánica, propuso siete días, creó una tarea y recuperó la hora correcta. En una prueba anterior se enviaron dos mensajes juntos. La captura reveló viñetas fuera del plan, corregidas con una prueba de regresión.
+- En Qt se ejecutó 456 × 29 con el modelo incluido. Dos respuestas erróneas coincidieron en 13304. El cálculo local obtuvo 13224. Se guardó la nota y tras reabrir aparecieron los seis eventos y la nota. Un ensayo que mantuvo abierto un panel de prueba oculto tras cerrar su base provocó errores de SQLite. Al repetir mediante la sección normal que libera el panel no se reprodujeron.
+- En Profundo, el modelo repitió un ejemplo deficiente sobre fracciones y arrastró una cifra de Biblioteca. La segunda lectura carece de garantías de exactitud. La promoción de conocimientos sigue restringida a operaciones verificables.
+- En el trabajador real del chat con red autorizada, la pregunta con cinco leyes de Newton produjo tres y dos enlaces de Wikimedia. Persistieron imprecisiones al describir la fuerza neta y los cuerpos de la tercera ley. Los enlaces no acreditan independencia. Las consultas sobre noticias de exploración espacial y un principio ficticio no hallaron fuentes suficientes y se rechazaron. No se demostró cobertura satisfactoria de noticias recientes.
+- Preparación de destilación comprobada con registros sintéticos, incluyendo denegación, deduplicación, resultado incorrecto y ausencia de propuesta neuronal. Sin entrenamiento GPU real.
+
+## Antecedentes
+
 [Integración de Linux Core](https://github.com/Dirix24/Daras-IA/actions/runs/49378832363) · [Distribución](https://github.com/Dirix24/Daras-IA/actions/runs/49379034812)
 
 ## Reproducción desde fuentes

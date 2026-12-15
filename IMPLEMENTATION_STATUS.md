@@ -1,10 +1,13 @@
 # Estado de implementación
 
-Actualizado el 15 de diciembre de 2026. Linux híbrido, código dacf640. La edición de escritorio sigue en desarrollo.
+Actualizado el 15 de diciembre de 2026. Linux con laboratorio, código f643d2d. La edición de escritorio sigue en desarrollo.
 
 | Área | Comprobado | Trabajo pendiente |
 | --- | --- | --- |
-| Escritorio | Ventana Qt en Linux con inferencia real y biblioteca local. 61 pruebas locales. Doble clic en Thunar verificado en una carpeta aislada. | Validación de accesibilidad y flujos completos en otros sistemas. |
+| Laboratorio | Cola SQLite, siete roles, tres generaciones secuenciales por ensayo, consulta por tema, pausa y revisión, incorporación explícita de cálculos, indicadores y registro diario. | Evaluación factual general, inferencia paralela, presupuestos estrictos por proceso y pruebas prolongadas. |
+| Memoria conversacional | Guardado local reversible de recuerdos, notas y tareas sencillas. Plan semanal basado en la materia guardada y la agenda. | Interpretación de peticiones ambiguas y correcciones complejas. |
+| Evolución experimental | Validación de datos y filtro de candidatos de destilación. | QLoRA, fusión y entrenamiento efectivo requieren una estación compatible. No se promovió ningún modelo. |
+| Escritorio | Ventana Qt en Linux con inferencia real y biblioteca local. 69 pruebas locales. Doble clic en Thunar verificado en una carpeta aislada. | Validación de accesibilidad y flujos completos en otros sistemas. |
 | Estudios | Fichas, cinco materias de práctica guiada, cuatro niveles, correcciones explicadas, progresión, repaso y agenda adaptativa. | Evaluación libre razonada en asignaturas arbitrarias y seguimiento longitudinal del método. |
 | Organización | Comandos en español, fechas, prioridad, repetición diaria o semanal, vista por rango e ICS básico. | Notificaciones físicas en cada sistema, edición avanzada de proyectos, mes natural y recurrencias ICS completas. |
 | Investigación | Una consulta real programada encontró seis extractos de tres dominios y programó la siguiente ejecución semanal. Pausa y cancelación locales descartan resultados. | Contraste de afirmaciones en páginas completas, control de caducidad, cuotas globales y más pruebas con fuentes hostiles. |

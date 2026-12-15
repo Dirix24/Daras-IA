@@ -1,20 +1,22 @@
-# DARAS AI · Entrega Linux híbrida
+# DARAS AI · Entrega Linux con laboratorio
 
-15 de diciembre de 2026 · [Código del paquete](https://github.com/Dirix24/Daras-IA/commit/dacf640de7129eaa3beab42b50377375aed044d3) · [Pruebas por plataforma](https://github.com/Dirix24/Daras-IA/actions/runs/49391793195) · [Publicación](https://github.com/Dirix24/Daras-IA/actions/runs/49392030622)
+15 de diciembre de 2026 · [Código del paquete](https://github.com/Dirix24/Daras-IA/commit/f643d2d9a9bebb1a58067fb5bc8c75765fa0b5e7) · [Pruebas y publicación](https://github.com/Dirix24/Daras-IA/actions/runs/49466021285)
 
 ## Descarga y primer uso
 
-**[DARAS-Linux-Portable.zip](https://github.com/Dirix24/Daras-IA/releases/download/linux-hibrido.1/DARAS-Linux-Portable.zip)** · [SHA-256 de GitHub](https://github.com/Dirix24/Daras-IA/releases/download/linux-hibrido.1/SHA256SUMS.txt). Versión de evaluación para Linux x86-64, 1.483.530.419 bytes, SHA-256 `6993696ff0ca9dbdf0d30ddf0f86de9edd1f4d9569387811c3da02bb845ccbc4`. El flujo de distribución verificó el ZIP extraído, el ejecutable y los modelos, publicó el fichero y volvió a descargarlo para comprobar el hash.
+**[DARAS-Linux-Portable.zip](https://github.com/Dirix24/Daras-IA/releases/download/linux-laboratorio.2/DARAS-Linux-Portable.zip)** · [SHA-256 de GitHub](https://github.com/Dirix24/Daras-IA/releases/download/linux-laboratorio.2/SHA256SUMS.txt) · [Edición anterior](https://github.com/Dirix24/Daras-IA/releases/tag/linux-hibrido.1)
 
-El ZIP local en outputs/Linux-Hibrido se compiló por separado en el ASUS. Mide 1.464.822.569 bytes y su SHA-256 es `52e88c2534a0f2bc01bbbb8bfecce2ef20ac07be4a08db4be67b3501f3a47703`. Usa el manifiesto del mismo canal que la descarga.
+Linux x86-64 en evaluación. El ZIP de GitHub mide 1.483.559.456 bytes y tiene SHA-256 `5d1c4564d17af4ec53a8b4c3de642796260cf6da4e347146403a87f4a357c423`. La compilación local del ASUS mide 1.466.745.556 bytes y tiene SHA-256 `e0eec7ca04d37aa6a24966aabe9aaf9612f82e70d031c01ae5a398a7f18f5a33`. Usa el manifiesto que acompaña a cada compilación.
 
-Extrae la carpeta completa con permisos de escritura y ejecución. Abre Daras con doble clic. Elige No para empezar de cero. Para conservar datos, cierra la copia anterior, guarda un respaldo y elige Sí para importar una base de confianza. El cifrado de una base nueva se activa manualmente en Seguridad y copias.
+Extrae la carpeta completa en una unidad con permisos de escritura y ejecución. Abre Daras con doble clic. Elige No para empezar de cero. Para migrar, cierra la copia anterior, guarda un respaldo y elige Sí para importar una base de confianza. Conserva la versión anterior hasta comprobar tus datos. La base nueva usa SQLite sin cifrado salvo que actives la protección.
 
-## Chat híbrido
+## Resultado de la verificación
 
-Desde el globo autoriza temas públicos concretos. Automático decide si utilizar información guardada o consultar las fuentes permitidas. Investigación amplía la búsqueda. Offline bloquea nuevas búsquedas. El programa permite guardar y actualizar las fuentes para reutilizarlas. La eliminación de conversaciones no borra las notas independientes. Consulta la [guía](docs/USO.md#chat-híbrido-en-linux).
-
-Las 61 pruebas de código se superaron en Ubuntu, Windows y macOS Intel y Apple Silicon. El ejecutable local superó 17 comprobaciones. Se verificaron la memoria natural, el seguimiento de una pregunta sobre la segunda ley y la corrección de la falsa premisa de cinco leyes con evidencia recuperada. La respuesta del modelo todavía puede simplificar mal algunos conceptos. En particular, una fuerza neta cambia la velocidad y el movimiento uniforme no requiere una fuerza neta. Los dos modelos probados aceptaron premisas falsas sin recuperación. Se mantuvo Qwen 1.5B por su menor consumo. [Comparación](BENCHMARKS.md) · [Alcance de las pruebas](TEST_REPORT.md).
+- 69 pruebas locales y 19 comprobaciones del ejecutable en la repetición completa. Doble clic en Thunar, memoria, tarea y consulta de agenda comprobados en ventanas nativas de ensayo. [Incidencias y alcance](TEST_REPORT.md).
+- Qwen2.5 1.5B incluido. La prueba con el 3B opcional consumió más memoria y tardó más. Con dos modelos se verificaron cuatro cálculos mediante la herramienta local. Con un único modelo se comprobó la incorporación de un cálculo y su persistencia al reiniciar. [Mediciones](BENCHMARKS.md).
+- El laboratorio trabaja por turnos. Las hipótesis permanecen separadas de la memoria. Solo se incorporan cálculos verificables a petición del usuario. Hay preparación experimental de entrenamiento fuera de la aplicación. No se entrenaron ni sustituyeron los pesos.
+- En la consulta sobre las cinco leyes de Newton identificó tres, aunque la redacción tuvo imprecisiones y las dos referencias procedían de Wikimedia. No se pudo confirmar una noticia reciente de la prueba. El revisor puede repetir errores del modelo. La fiabilidad para estudiar sin contrastar sigue limitada.
+- Para trabajar sin búsquedas elige Offline desde el globo. En Automático autoriza solo temas públicos concretos. Los ensayos y las notas se guardan por separado. [Guía de uso](docs/USO.md).
 
 ## Resultados conservados y limitaciones
 
@@ -46,6 +48,8 @@ La repetición de OCR obtuvo 14 aciertos en 14 casos. En un historial sintético
 
 ## Espacio y limpieza
 
-Las entregas acumuladas ocupan unos 17,49 GB. La carpeta work/DARAS-DESARROLLO representa aproximadamente **21,55 GB recuperables**, contando enlaces físicos compartidos una sola vez. Incluye los pesos de comparación de 3B, ausentes del paquete. Las cifras varían con las compilaciones.
+Medición aproximada de 22,49 GB en work/DARAS-DESARROLLO al descontar enlaces compartidos con outputs. El espacio realmente liberado puede variar si hay otros enlaces. No se ha eliminado ningún archivo personal. El modelo opcional 3B no se distribuye y puede perderse al borrar la carpeta temporal.
 
-El ZIP público está verificado en Releases y el código está en main. El ZIP local y su extracción están fuera de la carpeta de desarrollo. Algunos archivos comparten almacenamiento mediante enlaces físicos. No constituyen una copia ante avería del disco. Cierra la aplicación, conserva los modelos opcionales que quieras reutilizar y respalda tu base, documentos y contraseña en otra unidad. Verifica una restauración antes de retirar manualmente la carpeta de desarrollo. No se han eliminado archivos personales.
+Antes de limpiar, conserva el ZIP con su manifiesto, el código, las bases personales, copias cifradas, documentos y modelos opcionales que quieras reutilizar. Comprueba primero la apertura y la recuperación de datos fuera de la carpeta temporal. Cierra la aplicación antes de mover cualquier base. No borres la carpeta si es la única copia de esos datos.
+
+Para comprobar un USB físico, copia Daras completo a una unidad que permita ejecutar programas, abre Daras con doble clic, guarda un recuerdo de prueba en Offline, cierra, expulsa la unidad correctamente, vuelve a conectarla y consulta el recuerdo. Para comprobar el audio, selecciona el micrófono del equipo, pulsa el micrófono de DARAS, acepta la captura, dicta una frase de prueba y verifica la transcripción y la lectura en voz alta. Linux requiere arecord y espeak-ng para esas funciones.

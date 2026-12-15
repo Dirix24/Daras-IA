@@ -57,3 +57,33 @@ Se compararon Qwen2.5 Instruct 1.5B y 3B Q4_K_M sin recuperación, con ChatML, 4
 - En el chat híbrido se retiró la cantidad solicitada de la búsqueda y se usó la evidencia obtenida para formular la explicación. Se identificaron tres leyes. Las dos referencias procedían de Wikipedia y Wikidata, que pueden compartir origen. La respuesta aún puede contener imprecisiones de redacción. Una segunda prueba sobre fotosíntesis detectó una mezcla del índice y el contenido. Se corrigió el recorte de frases y se repitió la prueba.
 
 Las preguntas de actualidad requieren fechas de publicación recientes en los resultados disponibles. La prueba de descarte con fechas simuladas no acredita cobertura de noticias en tiempo real.
+
+## Laboratorio en el ASUS X550LC
+
+Dos modelos Qwen2.5 Instruct cuantizados, siete tareas breves por modelo en CPU, dos hilos, límite de 56 tokens, temperatura cero. Cada medición incluye la generación de la respuesta tras cargar el modelo. El máximo RSS corresponde al proceso y puede incluir archivos mapeados.
+
+| Modelo | Coincidencias de patrones | Tiempo medio | Pico RSS |
+| --- | ---: | ---: | ---: |
+| 1.5B | 5/7 | 3,66 s | 1,87 GiB |
+| 3B | 6/7 | 6,61 s | 3,48 GiB |
+
+Ambos contestaron 8802 a 357 × 26, cuyo valor es 9282. El 3B extrajo mejor la fecha del ejercicio de investigación. Su explicación de fracciones contenía una inconsistencia que el patrón no detectó. El 1.5B redactó mal una petición formal que también pasó el filtro. Estos resultados justifican mantener el modelo rápido como predeterminado y probar el 3B como apoyo opcional. No demuestran una superioridad general por especialidad.
+
+[Calibración](evaluacion/perfiles.py) · [Registro 1.5B](evaluacion/perfil1.jsonl) · [Registro 3B](evaluacion/perfil3.jsonl)
+
+### Comparación independiente de cuatro cálculos
+
+| Pregunta | Primera respuesta | Con herramienta y revisión |
+| --- | ---: | ---: |
+| 248 × 37 | 9036 | 9176 |
+| Media de 14, 23 y 35 | 23 | 24 |
+| 2,75 km en metros | 2750 m | 2750 m |
+| 153 + 96 | 249 | 249 |
+
+El ensayo alternó 1.5B y 3B de forma secuencial. El tiempo medio del ciclo completo fue 38,27 s y el pico observado del proceso fue 3,46 GiB. La hipótesis inicial acertó 2/4 y el coordinador con cálculo exacto 4/4. La calculadora del chat normal ya resolvía estos casos. No se puede atribuir la mejora a la deliberación entre modelos. Para operaciones compatibles conviene usar el chat directamente.
+
+[Prueba](evaluacion/equipo.py) · [Intercambios, modelos y tiempos](evaluacion/equipo-lab.jsonl)
+
+### Otros candidatos
+
+Se revisaron las fichas de [Qwen3 4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF) y [Qwen3 8B](https://huggingface.co/Qwen/Qwen3-8B-GGUF), con licencia Apache 2.0. El 4B es candidato por tamaño, sujeto a validar plantilla y rendimiento. El 8B y los perfiles de 7B de [DeepSeek](https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B) y [Mistral](https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3) dejan menos margen para el contexto, Qt y la recuperación local. [Gemma 3](https://huggingface.co/google/gemma-3-4b-it), [Llama](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct) y [Phi](https://huggingface.co/microsoft/Phi-4-mini-instruct) necesitan validar sus respectivas plantillas, condiciones de distribución y compatibilidad del motor. No se descargaron ni se midieron estas familias. El selector de ChatML utiliza tamaño, RAM y batería. No estima la calidad de modelos desconocidos.
